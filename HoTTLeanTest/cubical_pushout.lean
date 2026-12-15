@@ -1,8 +1,9 @@
 import HoTTLean.Cubical.CubicalPushout
 import HoTTLean.Cubical.CubicalSuspension
+import HoTTLean.Cubical.CubicalSuspPushoutEquiv
 
 /-!
-# Verification Suite for M4.8: Kan-Fibrant Cubical Homotopy Pushout (`cubicalPushout`)
+# Verification Suite for M4.8 & M4.9: Kan-Fibrant Cubical Homotopy Pushout & $\Sigma S^1 \simeq S^2$
 
 Exercises:
 1. `cubicalPushout f g` constructors (`inl`, `inr`, `glue`) and endpoint laws
@@ -11,6 +12,9 @@ Exercises:
    (instantiated on `cubicalS1.fam` as `pushoutSusp cubicalS1.fam → cubicalS2`) via `cubicalPushoutRec`,
    with strict β-computation on `inl`, `inr`, and `glue` (`pushoutSuspToSusp_inl`,
    `pushoutSuspToSusp_inr`, `pushoutSuspToSusp_glue`, `pushoutS2_poles`).
+3. M4.9 full CCHM cubical equivalence `suspPushoutEquiv A : CubicalEquiv (pushoutSusp A) (cubicalSusp A)`
+   and `pushoutS2EquivS2 : CubicalEquiv (pushoutSusp cubicalS1.fam) cubicalS2` ($\Sigma S^1 \simeq S^2$),
+   exercising both round-trip identities and strict β-rules in both directions.
 -/
 
 noncomputable section
@@ -111,6 +115,18 @@ theorem pushoutS2_poles :
     pushoutSuspToSusp cubicalS1.fam (𝟙 CubeCat.zero) (cubicalPushoutInr PUnit.unit) = cubicalS2South :=
   ⟨pushoutSuspToSusp_inl cubicalS1.fam (𝟙 CubeCat.zero),
    pushoutSuspToSusp_inr cubicalS1.fam (𝟙 CubeCat.zero)⟩
+
+/-- Full M4.9 cubical equivalence witness `pushoutSusp cubicalS1.fam ≃ cubicalS2` ($\Sigma S^1 \simeq S^2$). -/
+def pushoutS2Equiv : CubicalEquiv (pushoutSusp cubicalS1.fam) cubicalS2 :=
+  pushoutS2EquivS2
+
+/-- Round-trip witnesses for `pushoutSusp cubicalS1.fam ≃ cubicalS2` at any cube `J`. -/
+theorem pushoutS2_roundtrip {J : CubeCat} (f : J ⟶ CubeCat.zero)
+    (x : (pushoutSusp cubicalS1.fam).fam.fiber f) (y : cubicalS2.fam.fiber f) :
+    (suspToPushoutSuspFam cubicalS1.fam).map f ((pushoutS2Equiv.toMap).map f x) = x ∧
+    (pushoutS2Equiv.toMap).map f ((suspToPushoutSuspFam cubicalS1.fam).map f y) = y :=
+  ⟨suspToPushoutSusp_pushoutSuspToSusp cubicalS1.fam f x,
+   pushoutSuspToSusp_suspToPushoutSusp cubicalS1.fam f y⟩
 
 end CubicalPushoutTest
 

@@ -68,6 +68,9 @@ import HoTTLean.Cubical.CubicalS1RecLoopBridge
 import HoTTLean.Cubical.CubicalS1Ind
 import HoTTLean.Cubical.CubicalS1IndWitness
 import HoTTLean.Cubical.CubicalS1IndBridge
+import HoTTLean.Cubical.CubicalS2ElimWitness
+import HoTTLean.Cubical.CubicalS2ElimBridge
+import HoTTLean.Cubical.CubicalSuspPushoutEquiv
 import HoTTLean.Model.Unstructured.Interpretation
 import HoTTLean.Model.Unstructured.InternalTheory
 import HoTTLean.Frontend.Commands

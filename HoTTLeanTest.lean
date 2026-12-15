@@ -24,3 +24,6 @@ import HoTTLeanTest.cubical_pushout
 import HoTTLeanTest.cubical_pi1_base
 import HoTTLeanTest.cubical_pi1
 import HoTTLeanTest.cubical_pi1_semantics
+import HoTTLeanTest.cubical_hopf_base
+import HoTTLeanTest.cubical_hopf
+import HoTTLeanTest.cubical_hopf_semantics
