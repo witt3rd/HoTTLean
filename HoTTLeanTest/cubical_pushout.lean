@@ -7,9 +7,10 @@ import HoTTLean.Cubical.CubicalSuspension
 Exercises:
 1. `cubicalPushout f g` constructors (`inl`, `inr`, `glue`) and endpoint laws
    (`cubicalPushoutGlue_bot`, `cubicalPushoutGlue_top`).
-2. `pushoutSusp A` (`1 ← A → 1`) and strict equivalence maps `pushoutSusp A ⇄ cubicalSusp A`
-   on `cubicalS1.fam` (`pushoutSusp cubicalS1.fam ⇄ cubicalS2`) via `cubicalPushoutRec` and
-   `cubicalSuspRec`, with strict β-computation on `inl`, `inr`, and `glue`!
+2. `pushoutSusp A` (`1 ← A → 1`) and the canonical map `pushoutSuspToSusp : pushoutSusp A → cubicalSusp A`
+   (instantiated on `cubicalS1.fam` as `pushoutSusp cubicalS1.fam → cubicalS2`) via `cubicalPushoutRec`,
+   with strict β-computation on `inl`, `inr`, and `glue` (`pushoutSuspToSusp_inl`,
+   `pushoutSuspToSusp_inr`, `pushoutSuspToSusp_glue`, `pushoutS2_poles`).
 -/
 
 noncomputable section
@@ -94,6 +95,15 @@ theorem pushoutSuspToSusp_inl (A : HSFam.{0} CubeCat.zero) {J : CubeCat} (h : J 
 theorem pushoutSuspToSusp_inr (A : HSFam.{0} CubeCat.zero) {J : CubeCat} (h : J ⟶ CubeCat.zero) :
     pushoutSuspToSusp A h (cubicalPushoutInr PUnit.unit) = cubicalSuspSouth (A := A) (f := h) :=
   cubicalPushoutRec_inr (f := toUnitFamMap A) (g := toUnitFamMap A) (cubicalSusp A) _ _ _ _ _ _ h PUnit.unit
+
+theorem pushoutSuspToSusp_glue (A : HSFam.{0} CubeCat.zero) {J : CubeCat} (h : J ⟶ CubeCat.zero)
+    (a : A.fiber (CubeCat.toZero J)) (t : FreeDM J.dim) :
+    HEq (pushoutSuspToSusp A h (cubicalPushoutGlue (f := toUnitFamMap A) (g := toUnitFamMap A) a t))
+      ((cubicalSusp A).fam.restr (CubeCat.pair (𝟙 J) (dmToOne t)) (CubeCat.wk J ≫ h)
+        (cubicalSuspMerid (A := A) (f := CubeCat.wk J ≫ h)
+          (cast (congrArg A.fiber (cubeCat_toZero_eq _ _)) (A.restr (CubeCat.wk J) (CubeCat.toZero J) a))
+          (CubeCat.snd J CubeCat.one 0))) :=
+  cubicalPushoutRec_glue (f := toUnitFamMap A) (g := toUnitFamMap A) (cubicalSusp A) _ _ _ _ _ _ h a t
 
 /-- Concrete instantiation: `pushoutSusp cubicalS1.fam → cubicalS2` maps poles strictly! -/
 theorem pushoutS2_poles :
