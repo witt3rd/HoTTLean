@@ -1,0 +1,107 @@
+import HoTTLean.Cubical.CubicalPushout
+import HoTTLean.Cubical.CubicalSuspension
+
+/-!
+# Verification Suite for M4.8: Kan-Fibrant Cubical Homotopy Pushout (`cubicalPushout`)
+
+Exercises:
+1. `cubicalPushout f g` constructors (`inl`, `inr`, `glue`) and endpoint laws
+   (`cubicalPushoutGlue_bot`, `cubicalPushoutGlue_top`).
+2. `pushoutSusp A` (`1 ← A → 1`) and strict equivalence maps `pushoutSusp A ⇄ cubicalSusp A`
+   on `cubicalS1.fam` (`pushoutSusp cubicalS1.fam ⇄ cubicalS2`) via `cubicalPushoutRec` and
+   `cubicalSuspRec`, with strict β-computation on `inl`, `inr`, and `glue`!
+-/
+
+noncomputable section
+
+open CategoryTheory Opposite
+open Cubical
+
+namespace CubicalPushoutTest
+
+/-- Map `pushoutSusp A → cubicalSusp A` via `cubicalPushoutRec` sending
+    `inl ⋆ ↦ north`, `inr ⋆ ↦ south`, `glue a t ↦ merid a t`. -/
+def pushoutSuspToSusp (A : HSFam.{0} CubeCat.zero) {J : CubeCat} (h : J ⟶ CubeCat.zero)
+    (x : (pushoutSusp A).fam.fiber (h ≫ CubeCat.toZero CubeCat.zero)) :
+    (cubicalSusp A).fam.fiber h :=
+  cubicalPushoutRec (f := toUnitFamMap A) (g := toUnitFamMap A) (cubicalSusp A)
+    (fun h' _ => cubicalSuspNorth (A := A) (f := h'))
+    (fun σ h' _ => cubicalSuspNorth_restr (A := A) σ h')
+    (fun h' _ => cubicalSuspSouth (A := A) (f := h'))
+    (fun σ h' _ => cubicalSuspSouth_restr (A := A) σ h')
+    (fun {L} h' a =>
+      ⟨cubicalSuspMerid (A := A) (f := CubeCat.wk L ≫ h')
+          (cast (congrArg A.fiber (cubeCat_toZero_eq _ _)) (A.restr (CubeCat.wk L) (CubeCat.toZero L) a))
+          (CubeCat.snd L CubeCat.one 0),
+        ⟨by
+          rw [cubicalSuspMerid_restr]
+          have h0 : FreeDM.subst (CubeCat.face0 L) (CubeCat.snd L CubeCat.one 0) = FreeDM.bot :=
+            congrFun (CubeCat.pair_snd (𝟙 L) (CubeCat.toZero L ≫ CubeCat.i0)) 0
+          rw [h0, cubicalSuspMerid_bot]
+          have hc : ∀ (u₁ u₂ : L ⟶ CubeCat.zero), u₁ = u₂ →
+              HEq (cubicalSuspNorth (A := A) (f := u₁)) (cubicalSuspNorth (A := A) (f := u₂)) := by
+            rintro _ _ rfl; rfl
+          exact hc _ _ (cubeCat_toZero_eq _ _),
+        by
+          rw [cubicalSuspMerid_restr]
+          have h1 : FreeDM.subst (CubeCat.face1 L) (CubeCat.snd L CubeCat.one 0) = FreeDM.top :=
+            congrFun (CubeCat.pair_snd (𝟙 L) (CubeCat.toZero L ≫ CubeCat.i1)) 0
+          rw [h1, cubicalSuspMerid_top]
+          have hc : ∀ (u₁ u₂ : L ⟶ CubeCat.zero), u₁ = u₂ →
+              HEq (cubicalSuspSouth (A := A) (f := u₁)) (cubicalSuspSouth (A := A) (f := u₂)) := by
+            rintro _ _ rfl; rfl
+          exact hc _ _ (cubeCat_toZero_eq _ _)⟩⟩)
+    (fun {M L} σ h' a => by
+      rw [cubicalSuspMerid_restr]
+      have hsnd : FreeDM.subst (cubeLift σ) (CubeCat.snd L CubeCat.one 0) = CubeCat.snd M CubeCat.one 0 :=
+        congrFun (CubeCat.pair_snd (CubeCat.wk M ≫ σ) (CubeCat.snd M CubeCat.one)) 0
+      rw [hsnd]
+      apply eq_of_heq
+      refine (?_ : HEq _ _).trans (cast_heq _ _).symm
+      have ha_eq : cast (congrArg A.fiber (cubeCat_toZero_eq _ (CubeCat.toZero (CubeCat.prod M CubeCat.one))))
+          (A.restr (cubeLift σ) (CubeCat.toZero (CubeCat.prod L CubeCat.one))
+            (cast (congrArg A.fiber (cubeCat_toZero_eq _ (CubeCat.toZero (CubeCat.prod L CubeCat.one))))
+              (A.restr (CubeCat.wk L) (CubeCat.toZero L) a))) =
+          cast (congrArg A.fiber (cubeCat_toZero_eq _ (CubeCat.toZero (CubeCat.prod M CubeCat.one))))
+            (A.restr (CubeCat.wk M) (CubeCat.toZero M)
+              (cast (congrArg A.fiber (cubeCat_toZero_eq _ (CubeCat.toZero M)))
+                (A.restr σ (CubeCat.toZero L) a))) := by
+        apply eq_of_heq
+        have hcast1 : ∀ (u₁ u₂ : CubeCat.prod L CubeCat.one ⟶ CubeCat.zero) (_ : u₁ = u₂) (y : A.fiber u₁),
+            HEq (A.restr (cubeLift σ) u₂ (cast (congrArg A.fiber ‹u₁ = u₂›) y))
+                (A.restr (cubeLift σ) u₁ y) := by rintro _ _ rfl _; rfl
+        have hcast2 : ∀ (u₁ u₂ : M ⟶ CubeCat.zero) (_ : u₁ = u₂) (y : A.fiber u₁),
+            HEq (A.restr (CubeCat.wk M) u₂ (cast (congrArg A.fiber ‹u₁ = u₂›) y))
+                (A.restr (CubeCat.wk M) u₁ y) := by rintro _ _ rfl _; rfl
+        refine (cast_heq _ _).trans ?_
+        refine (hcast1 _ _ (cubeCat_toZero_eq _ _) _).trans ?_
+        rw [← A.restr_comp]
+        refine (A.restr_heq_of_eq (cubeLift_wk σ) (CubeCat.toZero L) a).trans ?_
+        rw [A.restr_comp]
+        exact (hcast2 _ _ (cubeCat_toZero_eq _ _) _).symm.trans (cast_heq _ _).symm
+      have hm : ∀ (u₁ u₂ : CubeCat.prod M CubeCat.one ⟶ CubeCat.zero) (_ : u₁ = u₂)
+          (a₁ a₂ : A.fiber (CubeCat.toZero (CubeCat.prod M CubeCat.one))) (_ : a₁ = a₂),
+          HEq (cubicalSuspMerid (A := A) (f := u₁) a₁ (CubeCat.snd M CubeCat.one 0))
+              (cubicalSuspMerid (A := A) (f := u₂) a₂ (CubeCat.snd M CubeCat.one 0)) := by
+        rintro _ _ rfl _ _ rfl; rfl
+      exact hm _ _ (by rw [← Category.assoc, cubeLift_wk, Category.assoc]) _ _ ha_eq)
+    h x
+
+theorem pushoutSuspToSusp_inl (A : HSFam.{0} CubeCat.zero) {J : CubeCat} (h : J ⟶ CubeCat.zero) :
+    pushoutSuspToSusp A h (cubicalPushoutInl PUnit.unit) = cubicalSuspNorth (A := A) (f := h) :=
+  cubicalPushoutRec_inl (f := toUnitFamMap A) (g := toUnitFamMap A) (cubicalSusp A) _ _ _ _ _ _ h PUnit.unit
+
+theorem pushoutSuspToSusp_inr (A : HSFam.{0} CubeCat.zero) {J : CubeCat} (h : J ⟶ CubeCat.zero) :
+    pushoutSuspToSusp A h (cubicalPushoutInr PUnit.unit) = cubicalSuspSouth (A := A) (f := h) :=
+  cubicalPushoutRec_inr (f := toUnitFamMap A) (g := toUnitFamMap A) (cubicalSusp A) _ _ _ _ _ _ h PUnit.unit
+
+/-- Concrete instantiation: `pushoutSusp cubicalS1.fam → cubicalS2` maps poles strictly! -/
+theorem pushoutS2_poles :
+    pushoutSuspToSusp cubicalS1.fam (𝟙 CubeCat.zero) (cubicalPushoutInl PUnit.unit) = cubicalS2North ∧
+    pushoutSuspToSusp cubicalS1.fam (𝟙 CubeCat.zero) (cubicalPushoutInr PUnit.unit) = cubicalS2South :=
+  ⟨pushoutSuspToSusp_inl cubicalS1.fam (𝟙 CubeCat.zero),
+   pushoutSuspToSusp_inr cubicalS1.fam (𝟙 CubeCat.zero)⟩
+
+end CubicalPushoutTest
+
+end

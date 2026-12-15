@@ -792,8 +792,12 @@ private lemma ua_fibUAtFiber_mem_ofType {χ : Type*} (I : Interpretation χ cubi
       hfa_tp, hba_tp, (cubicalIdIntro0_Id fa (dA ≫ b) hfa_tp hba_tp).symm⟩
   exact I.mem_ofType_sigma.2 ⟨rfl, A, hA, fibUAtId fa (dA ≫ b) hfa_tp hba_tp, hId, (cubicalPolySig00_Sig _).symm⟩
 
-private lemma ua_Eq₂_mem_ofType {χ : Type*} (I : Interpretation χ cubicalUHomSeq) :
-    CubicalUaCtx.Eq₂ ∈ I.ofType CubicalUaCtx.Γ₂ 0 (cubicalEquivExpr χ) := by
+lemma ua_EquivBody_mem_ofType {χ : Type*} (I : Interpretation χ cubicalUHomSeq) :
+    (fibUAtEquivBody CubicalUaCtx.A₂ CubicalUaCtx.B₂ :
+      (CubicalUaCtx.Γ₂.snoc (l := 0) (by get_elem_tactic) (fibUAtPi (fibUAt.{0, 4}.disp CubicalUaCtx.A₂ ≫ CubicalUaCtx.B₂))).1 ⟶
+        cubicalUHomSeq[0].Ty) ∈
+      I.ofType (CubicalUaCtx.Γ₂.snoc (l := 0) (by get_elem_tactic) (fibUAtPi (fibUAt.{0, 4}.disp CubicalUaCtx.A₂ ≫ CubicalUaCtx.B₂))) 0
+        (.pi 0 0 (.el (.bvar 1)) (cubicalIsContrExpr (cubicalFiberExpr χ))) := by
   open CubicalUaCtx in
   have hvA₁ : vA₁ ∈ I.ofTerm Γ₁ 1 (.bvar 0) := ua_mem_ofTerm_bvar_zero I (by get_elem_tactic) A₀
   have hvA₂ : vA₂ ∈ I.ofTerm Γ₂ 1 (.bvar 1) := ua_mem_ofTerm_bvar_succ I (l' := 1) (by get_elem_tactic) Bty₁ hvA₁
@@ -802,11 +806,7 @@ private lemma ua_Eq₂_mem_ofType {χ : Type*} (I : Interpretation χ cubicalUHo
     I.mem_ofType_el.2 ⟨by get_elem_tactic, vA₂, hvA₂, vA₂_tp, cubicalUHomSeq.comp_el (by get_elem_tactic) d₂ vA₁ vA₁_tp⟩
   have hB₂ : B₂ ∈ I.ofType Γ₂ 0 (.el (.bvar 0)) :=
     I.mem_ofType_el.2 ⟨by get_elem_tactic, vB₂, hvB₂, vB₂_tp, rfl⟩
-  have hB₂A : cubicalUHomSeq[0].disp A₂ ≫ B₂ ∈ I.ofType (Γ₂.snoc (by get_elem_tactic) A₂) 0 (.el (.bvar 1)) :=
-    I.mem_ofType_wk (by get_elem_tactic) hB₂
   let Arr : Γ₂.1 ⟶ cubicalUHomSeq[0].Ty := fibUAtPi (fibUAt.{0, 4}.disp A₂ ≫ B₂)
-  have hArr : Arr ∈ I.ofType Γ₂ 0 (.pi 0 0 (.el (.bvar 1)) (.el (.bvar 1))) :=
-    I.mem_ofType_pi.2 ⟨rfl, A₂, hA₂, cubicalUHomSeq[0].disp A₂ ≫ B₂, hB₂A, (cubicalPolyPi00_Pi _).symm⟩
   let Γ_f := Γ₂.snoc (by get_elem_tactic) Arr
   let dF : Γ_f.1 ⟶ Γ₂.1 := cubicalUHomSeq[0].disp Arr
   let B_f : Γ_f.1 ⟶ cubicalUHomSeq[0].Ty := dF ≫ B₂
@@ -828,9 +828,24 @@ private lemma ua_Eq₂_mem_ofType {χ : Type*} (I : Interpretation χ cubicalUHo
     (fibUAtIsEquiv_fb_tp (dF ≫ A₂) B_f f_f (fibUAtEquiv_f_tp A₂ B₂))
     (cubicalUHomSeq[0].var_tp B_f) hA_fb hB_fb hf_fb hb_fb
   have hContr := ua_fibUAtIsContr_mem_ofType I hFib
-  have hBody : fibUAtPi (fibUAtIsContr _) ∈ I.ofType Γ_f 0 (.pi 0 0 (.el (.bvar 1)) (cubicalIsContrExpr (cubicalFiberExpr χ))) :=
-    I.mem_ofType_pi.2 ⟨rfl, B_f, hB_f, _, hContr, (cubicalPolyPi00_Pi _).symm⟩
-  exact I.mem_ofType_sigma.2 ⟨rfl, Arr, hArr, _, hBody, (cubicalPolySig00_Sig _).symm⟩
+  exact I.mem_ofType_pi.2 ⟨rfl, B_f, hB_f, _, hContr, (cubicalPolyPi00_Pi _).symm⟩
+
+lemma ua_Eq₂_mem_ofType {χ : Type*} (I : Interpretation χ cubicalUHomSeq) :
+    CubicalUaCtx.Eq₂ ∈ I.ofType CubicalUaCtx.Γ₂ 0 (cubicalEquivExpr χ) := by
+  open CubicalUaCtx in
+  have hvA₁ : vA₁ ∈ I.ofTerm Γ₁ 1 (.bvar 0) := ua_mem_ofTerm_bvar_zero I (by get_elem_tactic) A₀
+  have hvA₂ : vA₂ ∈ I.ofTerm Γ₂ 1 (.bvar 1) := ua_mem_ofTerm_bvar_succ I (l' := 1) (by get_elem_tactic) Bty₁ hvA₁
+  have hvB₂ : vB₂ ∈ I.ofTerm Γ₂ 1 (.bvar 0) := ua_mem_ofTerm_bvar_zero I (by get_elem_tactic) Bty₁
+  have hA₂ : A₂ ∈ I.ofType Γ₂ 0 (.el (.bvar 1)) :=
+    I.mem_ofType_el.2 ⟨by get_elem_tactic, vA₂, hvA₂, vA₂_tp, cubicalUHomSeq.comp_el (by get_elem_tactic) d₂ vA₁ vA₁_tp⟩
+  have hB₂ : B₂ ∈ I.ofType Γ₂ 0 (.el (.bvar 0)) :=
+    I.mem_ofType_el.2 ⟨by get_elem_tactic, vB₂, hvB₂, vB₂_tp, rfl⟩
+  have hB₂A : cubicalUHomSeq[0].disp A₂ ≫ B₂ ∈ I.ofType (Γ₂.snoc (by get_elem_tactic) A₂) 0 (.el (.bvar 1)) :=
+    I.mem_ofType_wk (by get_elem_tactic) hB₂
+  let Arr : Γ₂.1 ⟶ cubicalUHomSeq[0].Ty := fibUAtPi (fibUAt.{0, 4}.disp A₂ ≫ B₂)
+  have hArr : Arr ∈ I.ofType Γ₂ 0 (.pi 0 0 (.el (.bvar 1)) (.el (.bvar 1))) :=
+    I.mem_ofType_pi.2 ⟨rfl, A₂, hA₂, cubicalUHomSeq[0].disp A₂ ≫ B₂, hB₂A, (cubicalPolyPi00_Pi _).symm⟩
+  exact I.mem_ofType_sigma.2 ⟨rfl, Arr, hArr, _, ua_EquivBody_mem_ofType I, (cubicalPolySig00_Sig _).symm⟩
 
 attribute [local irreducible] fibUAtEquiv in
 /-- `CubicalUaCtx.T₀` is the semantic interpretation of `cubicalUaExpr` under any

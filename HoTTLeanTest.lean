@@ -20,3 +20,7 @@ import HoTTLeanTest.cubical_interpretation
 import HoTTLeanTest.cubical_univalence_semantics
 import HoTTLeanTest.cubical_hits
 import HoTTLeanTest.cubical_hits_semantics
+import HoTTLeanTest.cubical_pushout
+import HoTTLeanTest.cubical_pi1_base
+import HoTTLeanTest.cubical_pi1
+import HoTTLeanTest.cubical_pi1_semantics
