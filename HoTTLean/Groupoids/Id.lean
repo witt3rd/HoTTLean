@@ -488,13 +488,13 @@ lemma unpath_map_ft_fiber {x y} (f : ff x ⟶ tt y) :
     erw [Functor.congr_hom p_tp (ft y)]
     rw! [← δ0_p, path0, objFiber'_naturality (sectR ..) p_tp, objFiber'_heq]
     simp [mapObjFiber, Grpd.eqToHom_obj, objFiber, Functor.congr_obj H,
-      Grpd.eqToHom_obj]; rfl
+      Grpd.eqToHom_obj]
   · simp only [Functor.Grothendieck.forget_map]
     rw! [← δ0_p, path0, objFiber'_naturality (sectR ..) p_tp, objFiber'_heq,
       map_ft_base p_tp, Grpd.eqToHom_obj]
-    simp [objFiber]; rfl
+    simp [objFiber]
   · rw! [← δ1_p, path1, objFiber'_naturality (sectR ..) p_tp, objFiber'_heq]
-    simp [objFiber]; rfl
+    simp [objFiber]
   · simp only [Functor.comp_obj, snd_obj, Functor.comp_map, snd_map, Grpd.forgetToCat,
       Functor.Grothendieck.forget_obj, Functor.Grothendieck.forget_map, cast_heq_iff_heq]
     change _ ≍ (p.map (ft y)).base.map _
@@ -532,7 +532,7 @@ lemma unpath_map_tf_fiber {x y} (f : tt x ⟶ ff y) :
   have : A.obj y ≍ forgetToGrpd.obj (p.obj (ff y)) := by erw [Functor.congr_obj p_tp (ff y)]; simp
   have : objFiber' (a0_comp_forgetToGrpd p_tp δ0_p) y ≍ objFiber p (ff y) := by
     rw! [← δ0_p, path0, objFiber'_naturality (sectR ..) p_tp, objFiber'_heq]
-    simp [objFiber]; rfl
+    simp [objFiber]
   apply Grpd.comp_heq_comp
   · assumption
   · have H := Functor.congr_hom p_tp (ttm f.2)
@@ -542,11 +542,11 @@ lemma unpath_map_tf_fiber {x y} (f : tt x ⟶ ff y) :
     erw [Functor.congr_hom p_tp (tf y)]
     rw! [← δ1_p, path1, objFiber'_naturality (sectR ..) p_tp, objFiber'_heq]
     simp [mapObjFiber, Grpd.eqToHom_obj, objFiber, Functor.congr_obj H,
-      Grpd.eqToHom_obj]; rfl
+      Grpd.eqToHom_obj]
   · simp only [Functor.Grothendieck.forget_map]
     rw! [← δ1_p, path1, objFiber'_naturality (sectR ..) p_tp, objFiber'_heq,
       map_tf_base p_tp, Grpd.eqToHom_obj]
-    simp [objFiber]; rfl
+    simp [objFiber]
   · assumption
   · simp only [Functor.comp_obj, snd_obj, Functor.comp_map, snd_map, Grpd.forgetToCat,
       Functor.Grothendieck.forget_obj, Functor.Grothendieck.forget_map, cast_heq_iff_heq]
@@ -755,7 +755,7 @@ lemma liftMap_comp {x y z} (f : x ⟶ y) (g : y ⟶ z) :
   rcases x with ⟨⟨⟨_|_⟩⟩, _⟩
   all_goals rcases y with ⟨⟨⟨_|_⟩⟩, _⟩
   all_goals rcases z with ⟨⟨⟨_|_⟩⟩, _⟩
-  all_goals simp [liftMap]
+  all_goals simp [liftMap, show (f ≫ g).2 = f.2 ≫ g.2 from rfl]
 
 @[simps]
 def lift : cylinder.I.obj Γ ⟶ U.{v}.Tm where

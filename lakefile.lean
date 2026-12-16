@@ -1,11 +1,11 @@
 import Lake
 open Lake DSL
 
-require Poly from git "https://github.com/witt3rd/Poly" @ "17af072b645db36ffc6536215b897dd4447e18a9"
+require Poly from git "https://github.com/witt3rd/Poly" @ "5f220980e491ed0c8d00b095f69f75e303516db5"
 
 meta if get_config? env = some "dev" then
 require «doc-gen4» from git
-  "https://github.com/leanprover/doc-gen4" @ "v4.36.0"
+  "https://github.com/leanprover/doc-gen4" @ "v4.37.0"
 
 package hottlean where
   -- Settings applied to both builds and interactive editing

@@ -1,6 +1,6 @@
 # **HoTTLean**: Semantics of HoTT in Lean
 
-[Built with Lean 4.36.0](lean-toolchain)
+[Built with Lean 4.37.0](lean-toolchain)
 
 **HoTTLean** is a Lean 4 formalization of the groupoid model of homotopy type theory,
 as well as of category-theoretic models of Martin-Löf type theories in general,
@@ -47,7 +47,7 @@ Cubical Agda remains the practical standard for working directly in higher synth
 ### Fork Updates (`witt3rd/HoTTLean`)
 
 This fork (tracking [sinhp/HoTTLean](https://github.com/sinhp/HoTTLean)) includes the following verified enhancements:
-- **Lean `4.36.0` & `module` system:** Upgraded to Lean `4.36.0` / Mathlib `v4.36.0`, migrated all `HoTTLean/`, `ForPoly`, and `Model/Natural/*` modules to the Lean `4.36.0` `module` system, and closed all `sorry`s in `HoTTLean/ForPoly.lean` (`verticalNatTrans`).
+- **Lean `4.37.0` & `module` system:** Upgraded to Lean `4.37.0` / Mathlib `v4.37.0`, migrated all `HoTTLean/`, `ForPoly`, and `Model/Natural/*` modules to the Lean `4.37.0` `module` system, and closed all `sorry`s in `HoTTLean/ForPoly.lean` (`verticalNatTrans`).
 - **Syntax, Frontend & Typechecker:**
   - Dropped redundant universe level annotations from `Expr`, `Val`, `Neut`, and `equate` (`sinhp/HoTTLean#123`).
   - Added syntactic fast-paths in the certifying typechecker for `Nat`, WHNF, `bvar` lookup, and axiom prefixes (`sinhp/HoTTLean#142`).
@@ -82,7 +82,7 @@ Mathematics in Lean](https://voidma.in/assets/papers/2026nawrocki_certifying_pro
 
 ### Dependencies
 
-We rely on [Mathlib](https://github.com/leanprover-community/mathlib4) (`v4.36.0`)
+We rely on [Mathlib](https://github.com/leanprover-community/mathlib4) (`v4.37.0`)
 and [Poly](https://github.com/witt3rd/Poly/) (fork of [sinhp/Poly](https://github.com/sinhp/Poly/)),
 a formalization of polynomial functors.
 

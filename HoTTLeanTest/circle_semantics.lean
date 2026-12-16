@@ -340,16 +340,22 @@ private lemma circleSetModelInterp_wf_of_cases {E : Axioms Lean.Name}
             rfl rfl rfl rfl),
         s1Ind₁BaseWitness_tp⟩
 
+local macro "contradict_ax_env" h:ident : tactic =>
+  `(tactic| (
+    subst_vars
+    repeat (rcases axioms_snoc_eq_some $h with ⟨hname, _⟩ | $h; · exact absurd hname (by decide))
+    exact nomatch $h))
+
 private lemma circleSetModelInterp_wf_S1_base :
     circleSetModelInterp.Wf (axEnv HoTT0.S1.base) :=
   circleSetModelInterp_wf_of_cases
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.loop] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.rec₁] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.rec₁_base] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.rec₁_loop] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.ind₁] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.ind₁_base] at eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
     (fun c Al eq => by
       rcases axioms_snoc_eq_some eq with h | eq; · simp [h]
       cases eq)
@@ -358,12 +364,12 @@ private lemma circleSetModelInterp_wf_S1_loop :
     circleSetModelInterp.Wf (axEnv HoTT0.S1.loop) :=
   circleSetModelInterp_wf_of_cases
     (fun _ _ _ _ => circleSetModelInterp_wf_S1_base)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base, S1.loop] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base, S1.rec₁] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base, S1.rec₁_base] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base, S1.rec₁_loop] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base, S1.ind₁] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base, S1.ind₁_base] at eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
     (fun c Al eq => by
       rcases axioms_snoc_eq_some eq with h | eq; · simp [h]
       rcases axioms_snoc_eq_some eq with h | eq; · simp [h]
@@ -379,10 +385,10 @@ private lemma circleSetModelInterp_wf_S1_rec₁_base :
     (fun _ _ _ _ => circleSetModelInterp_wf_S1_base)
     (fun _ _ _ _ => circleSetModelInterp_wf_S1_loop)
     (fun _ _ _ _ => circleSetModelInterp_wf_S1_rec₁)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base, S1.rec₁, S1.rec₁_base] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base, S1.rec₁, S1.rec₁_loop] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base, S1.rec₁, S1.ind₁] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base, S1.rec₁, S1.ind₁_base] at eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
     (fun c Al eq => by
       rcases axioms_snoc_eq_some eq with h | eq; · simp [h]
       rcases axioms_snoc_eq_some eq with h | eq; · simp [h]
@@ -396,9 +402,9 @@ private lemma circleSetModelInterp_wf_S1_rec₁_loop :
     (fun _ _ _ _ => circleSetModelInterp_wf_S1_loop)
     (fun _ _ _ _ => circleSetModelInterp_wf_S1_rec₁)
     (fun _ _ _ _ => circleSetModelInterp_wf_S1_rec₁_base)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base, S1.loop, S1.rec₁, S1.rec₁_base, S1.rec₁_loop] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base, S1.loop, S1.rec₁, S1.rec₁_base, S1.ind₁] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base, S1.loop, S1.rec₁, S1.rec₁_base, S1.ind₁_base] at eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
     (fun c Al eq => by
       rcases axioms_snoc_eq_some eq with h | eq; · simp [h]
       rcases axioms_snoc_eq_some eq with h | eq; · simp [h]
@@ -415,8 +421,8 @@ private lemma circleSetModelInterp_wf_S1_ind₁ :
     (fun _ _ _ _ => circleSetModelInterp_wf_S1_rec₁)
     (fun _ _ _ _ => circleSetModelInterp_wf_S1_rec₁_base)
     (fun _ _ _ _ => circleSetModelInterp_wf_S1_rec₁_loop)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base, S1.loop, S1.ind₁] at eq)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base, S1.loop, S1.ind₁_base] at eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
     (fun c Al eq => by
       rcases axioms_snoc_eq_some eq with h | eq; · simp [h]
       rcases axioms_snoc_eq_some eq with h | eq; · simp [h]
@@ -432,7 +438,7 @@ private lemma circleSetModelInterp_wf_S1_ind₁_base :
     (fun _ _ _ _ => circleSetModelInterp_wf_S1_rec₁_base)
     (fun _ _ _ _ => circleSetModelInterp_wf_S1_rec₁_loop)
     (fun _ _ _ _ => circleSetModelInterp_wf_S1_ind₁)
-    (fun _ _ eq hc => by subst hc; simp [axEnv, Axioms.snoc, Axioms.empty, S1, S1.base, S1.loop, S1.ind₁, S1.ind₁_base] at eq)
+    (fun _ _ eq hc => by contradict_ax_env eq)
     (fun c Al eq => by
       rcases axioms_snoc_eq_some eq with h | eq; · simp [h]
       rcases axioms_snoc_eq_some eq with h | eq; · simp [h]
