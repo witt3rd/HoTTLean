@@ -1,9 +1,7 @@
 import HoTTLeanTest.cubical_hopf
 import HoTTLean.Cubical.CubicalUnivalenceBridge
-import HoTTLean.Cubical.CubicalHITsBridge
 import HoTTLean.Cubical.CubicalS1IndBridge
 import HoTTLean.Cubical.CubicalS2ElimBridge
-import HoTTLean.Model.Unstructured.Interpretation
 
 /-!
 # End-to-End Compilation of the Synthetic Hopf Fibration & 3-Sphere `S³` into `Cubical.cubicalUHomSeq`
@@ -492,129 +490,147 @@ private abbrev isHopfAx (c : Lean.Name) (Al : Expr Lean.Name × Nat) : Prop :=
 private theorem cubicalHopfInterp_wf_of_mem {E : Axioms Lean.Name}
     (hE : ∀ c Al, E c = some Al → isHopfAx c Al.1) :
     cubicalHopfInterp.Wf E := by
-  have hwf_S1 : cubicalHopfInterp.Wf (axEnv S1.base) := by
-    refine ⟨fun c Al h => ?_⟩
+  have w_S1 : ∃ t, cubicalHopfInterp.ax ``S1 1 s2cub1 = some t ∧
+      ∃ T ∈ cubicalHopfInterp.ofType cubicalUHomSeq.nilCObj 1 S1.tp s2cub1,
+        t ≫ cubicalUHomSeq[1].tp = T :=
+    ⟨cubicalS1Code, rfl, (cubicalUHomSeq.homSucc 0 s2cub0s).wkU _,
+      cubicalHopfInterp_mem_of_eqTp cubicalHopfInterp_wf_empty S1_tp_eq_nf cubical_univ0_mem,
+      cubicalS1Code_tp⟩
+  have hwf_S1 : cubicalHopfInterp.Wf (axEnv S1.base) := ⟨fun c Al h => by
     rcases Al with ⟨⟨A, l⟩, _, _⟩
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp cubicalHopfInterp_wf_empty S1_tp_eq_nf cubical_univ0_mem
-      exact ⟨cubicalS1Code, rfl, (cubicalUHomSeq.homSucc 0 s2cub0s).wkU _, hT, cubicalS1Code_tp⟩
-    · cases h
-  have hwf_base : cubicalHopfInterp.Wf (axEnv S1.loop) := by
-    refine ⟨fun c Al h => ?_⟩
+    · cases hAl; exact w_S1
+    · cases h⟩
+  have w_S1_base : ∃ t, cubicalHopfInterp.ax ``S1.base 0 s2cub0 = some t ∧
+      ∃ T ∈ cubicalHopfInterp.ofType cubicalUHomSeq.nilCObj 0 S1.base.tp s2cub0,
+        t ≫ cubicalUHomSeq[0].tp = T :=
+    ⟨cubicalS1BaseWitness, rfl, cubicalS1Ty.{4} _,
+      cubicalHopfInterp_mem_of_eqTp_map hwf_S1 S1_base_tp_eq_nf
+        (cubicalS1Base_mem_ofType cubicalHopfInterp rfl),
+      cubicalS1BaseWitness_tp⟩
+  have hwf_base : cubicalHopfInterp.Wf (axEnv S1.loop) := ⟨fun c Al h => by
     rcases Al with ⟨⟨A, l⟩, _, _⟩
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S1 S1_base_tp_eq_nf
-        (cubicalS1Base_mem_ofType cubicalHopfInterp rfl)
-      exact ⟨cubicalS1BaseWitness, rfl, cubicalS1Ty.{4} _, hT, cubicalS1BaseWitness_tp⟩
-    · exact hwf_S1.1 h
-  have hwf_ind0 : cubicalHopfInterp.Wf (axEnv S1.ind₀) := by
-    refine ⟨fun c Al h => ?_⟩
+    · cases hAl; exact w_S1_base
+    · exact hwf_S1.1 h⟩
+  have w_S1_loop : ∃ t, cubicalHopfInterp.ax ``S1.loop 0 s2cub0 = some t ∧
+      ∃ T ∈ cubicalHopfInterp.ofType cubicalUHomSeq.nilCObj 0 S1.loop.tp s2cub0,
+        t ≫ cubicalUHomSeq[0].tp = T :=
+    ⟨cubicalS1LoopWitness, rfl, _,
+      cubicalHopfInterp_mem_of_eqTp_map hwf_base S1_loop_tp_eq_nf
+        (cubicalS1Loop_mem_ofType cubicalHopfInterp rfl rfl),
+      cubicalS1LoopWitness_tp⟩
+  have hwf_ind0 : cubicalHopfInterp.Wf (axEnv S1.ind₀) := ⟨fun c Al h => by
     rcases Al with ⟨⟨A, l⟩, _, _⟩
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_base S1_loop_tp_eq_nf
-        (cubicalS1Loop_mem_ofType cubicalHopfInterp rfl rfl)
-      exact ⟨cubicalS1LoopWitness, rfl, _, hT, cubicalS1LoopWitness_tp⟩
-    · exact hwf_base.1 h
-  have hwf_ind0_base : cubicalHopfInterp.Wf (axEnv S1.ind₀_base) := by
-    refine ⟨fun c Al h => ?_⟩
+    · cases hAl; exact w_S1_loop
+    · exact hwf_base.1 h⟩
+  have w_S1_ind0 : ∃ t, cubicalHopfInterp.ax ``S1.ind₀ 1 s2cub1 = some t ∧
+      ∃ T ∈ cubicalHopfInterp.ofType cubicalUHomSeq.nilCObj 1 S1.ind₀.tp s2cub1,
+        t ≫ cubicalUHomSeq[1].tp = T :=
+    ⟨CubicalS1IndCtx.ind₀Witness, rfl, CubicalS1IndCtx.IndT₀,
+      cubicalHopfInterp_mem_of_eqTp_map hwf_ind0 S1_ind₀_tp_eq_nf
+        (cubicalS1Ind₀_mem_ofType cubicalHopfInterp rfl rfl rfl),
+      CubicalS1IndCtx.ind₀Witness_tp⟩
+  have hwf_ind0_base : cubicalHopfInterp.Wf (axEnv S1.ind₀_base) := ⟨fun c Al h => by
     rcases Al with ⟨⟨A, l⟩, _, _⟩
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_ind0 S1_ind₀_tp_eq_nf
-        (cubicalS1Ind₀_mem_ofType cubicalHopfInterp rfl rfl rfl)
-      exact ⟨CubicalS1IndCtx.ind₀Witness, rfl, CubicalS1IndCtx.IndT₀, hT, CubicalS1IndCtx.ind₀Witness_tp⟩
-    · exact hwf_ind0.1 h
-  have hwf_S2 : cubicalHopfInterp.Wf (axEnv S2.north) := by
-    refine ⟨fun c Al h => ?_⟩
+    · cases hAl; exact w_S1_ind0
+    · exact hwf_ind0.1 h⟩
+  have w_S2 : ∃ t, cubicalHopfInterp.ax ``S2 1 s2cub1 = some t ∧
+      ∃ T ∈ cubicalHopfInterp.ofType cubicalUHomSeq.nilCObj 1 S2.tp s2cub1,
+        t ≫ cubicalUHomSeq[1].tp = T :=
+    ⟨cubicalS2Code, rfl, (cubicalUHomSeq.homSucc 0 s2cub0s).wkU _,
+      cubicalHopfInterp_mem_of_eqTp cubicalHopfInterp_wf_empty S2_tp_eq_nf cubical_univ0_mem,
+      cubicalS2Code_tp⟩
+  have hwf_S2 : cubicalHopfInterp.Wf (axEnv S2.north) := ⟨fun c Al h => by
     rcases Al with ⟨⟨A, l⟩, _, _⟩
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp cubicalHopfInterp_wf_empty S2_tp_eq_nf cubical_univ0_mem
-      exact ⟨cubicalS2Code, rfl, (cubicalUHomSeq.homSucc 0 s2cub0s).wkU _, hT, cubicalS2Code_tp⟩
-    · cases h
-  have hwf_S2_merid : cubicalHopfInterp.Wf (axEnv S2.merid) := by
-    refine ⟨fun c Al h => ?_⟩
+    · cases hAl; exact w_S2
+    · cases h⟩
+  have w_S2_north : ∃ t, cubicalHopfInterp.ax ``S2.north 0 s2cub0 = some t ∧
+      ∃ T ∈ cubicalHopfInterp.ofType cubicalUHomSeq.nilCObj 0 S2.north.tp s2cub0,
+        t ≫ cubicalUHomSeq[0].tp = T :=
+    ⟨cubicalS2NorthWitness, rfl, cubicalS2Ty _,
+      cubicalHopfInterp_mem_of_eqTp_map hwf_S2 S2_north_tp_eq_nf
+        (cubicalS2_mem_ofType cubicalHopfInterp rfl),
+      cubicalS2NorthWitness_tp⟩
+  have w_S2_south : ∃ t, cubicalHopfInterp.ax ``S2.south 0 s2cub0 = some t ∧
+      ∃ T ∈ cubicalHopfInterp.ofType cubicalUHomSeq.nilCObj 0 S2.south.tp s2cub0,
+        t ≫ cubicalUHomSeq[0].tp = T :=
+    ⟨cubicalS2SouthWitness, rfl, cubicalS2Ty _,
+      cubicalHopfInterp_mem_of_eqTp_map hwf_S2 S2_south_tp_eq_nf
+        (cubicalS2_mem_ofType cubicalHopfInterp rfl),
+      cubicalS2SouthWitness_tp⟩
+  have hwf_S2_merid : cubicalHopfInterp.Wf (axEnv S2.merid) := ⟨fun c Al h => by
     rcases Al with ⟨⟨A, l⟩, _, _⟩
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S2 S2_south_tp_eq_nf
-        (cubicalS2_mem_ofType cubicalHopfInterp rfl)
-      exact ⟨cubicalS2SouthWitness, rfl, cubicalS2Ty _, hT, cubicalS2SouthWitness_tp⟩
+    · cases hAl; exact w_S2_south
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S2 S2_north_tp_eq_nf
-        (cubicalS2_mem_ofType cubicalHopfInterp rfl)
-      exact ⟨cubicalS2NorthWitness, rfl, cubicalS2Ty _, hT, cubicalS2NorthWitness_tp⟩
+    · cases hAl; exact w_S2_north
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp cubicalHopfInterp_wf_empty S2_tp_eq_nf cubical_univ0_mem
-      exact ⟨cubicalS2Code, rfl, (cubicalUHomSeq.homSucc 0 s2cub0s).wkU _, hT, cubicalS2Code_tp⟩
-    · exact hwf_S1.1 h
-  have hwf_S2_rec1 : cubicalHopfInterp.Wf (axEnv S2.rec₁) := by
-    refine ⟨fun c Al h => ?_⟩
+    · cases hAl; exact w_S2
+    · exact hwf_S1.1 h⟩
+  have hwf_S2_rec1 : cubicalHopfInterp.Wf (axEnv S2.rec₁) := ⟨fun c Al h => by
     rcases Al with ⟨⟨A, l⟩, _, _⟩
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp cubicalHopfInterp_wf_empty S2_tp_eq_nf cubical_univ0_mem
-      exact ⟨cubicalS2Code, rfl, (cubicalUHomSeq.homSucc 0 s2cub0s).wkU _, hT, cubicalS2Code_tp⟩
-    · exact hwf_S1.1 h
-  have hwf_S2_rec1_north : cubicalHopfInterp.Wf (axEnv S2.rec₁_north) := by
-    refine ⟨fun c Al h => ?_⟩
+    · cases hAl; exact w_S2
+    · exact hwf_S1.1 h⟩
+  have w_S2_rec1 : ∃ t, cubicalHopfInterp.ax ``S2.rec₁ 2 s2cub2 = some t ∧
+      ∃ T ∈ cubicalHopfInterp.ofType cubicalUHomSeq.nilCObj 2 S2.rec₁.tp s2cub2,
+        t ≫ cubicalUHomSeq[2].tp = T :=
+    ⟨CubicalS2RecCtx.rec₁Witness, rfl, CubicalS2RecCtx.T₀₁,
+      cubicalHopfInterp_mem_of_eqTp_map hwf_S2_rec1 S2_rec₁_tp_eq_nf
+        (cubicalS2Rec₁_mem_ofType cubicalHopfInterp rfl rfl),
+      CubicalS2RecCtx.rec₁Witness_tp⟩
+  have hwf_S2_rec1_north : cubicalHopfInterp.Wf (axEnv S2.rec₁_north) := ⟨fun c Al h => by
     rcases Al with ⟨⟨A, l⟩, _, _⟩
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S2 S2_north_tp_eq_nf
-        (cubicalS2_mem_ofType cubicalHopfInterp rfl)
-      exact ⟨cubicalS2NorthWitness, rfl, cubicalS2Ty _, hT, cubicalS2NorthWitness_tp⟩
+    · cases hAl; exact w_S2_north
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S2_rec1 S2_rec₁_tp_eq_nf
-        (cubicalS2Rec₁_mem_ofType cubicalHopfInterp rfl rfl)
-      exact ⟨CubicalS2RecCtx.rec₁Witness, rfl, CubicalS2RecCtx.T₀₁, hT, CubicalS2RecCtx.rec₁Witness_tp⟩
-    · exact hwf_S2_rec1.1 h
-  have hwf_S2_rec1_south : cubicalHopfInterp.Wf (axEnv S2.rec₁_south) := by
-    refine ⟨fun c Al h => ?_⟩
+    · cases hAl; exact w_S2_rec1
+    · exact hwf_S2_rec1.1 h⟩
+  have hwf_S2_rec1_south : cubicalHopfInterp.Wf (axEnv S2.rec₁_south) := ⟨fun c Al h => by
     rcases Al with ⟨⟨A, l⟩, _, _⟩
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S2 S2_south_tp_eq_nf
-        (cubicalS2_mem_ofType cubicalHopfInterp rfl)
-      exact ⟨cubicalS2SouthWitness, rfl, cubicalS2Ty _, hT, cubicalS2SouthWitness_tp⟩
+    · cases hAl; exact w_S2_south
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S2_rec1 S2_rec₁_tp_eq_nf
-        (cubicalS2Rec₁_mem_ofType cubicalHopfInterp rfl rfl)
-      exact ⟨CubicalS2RecCtx.rec₁Witness, rfl, CubicalS2RecCtx.T₀₁, hT, CubicalS2RecCtx.rec₁Witness_tp⟩
-    · exact hwf_S2_rec1.1 h
-  have hwf_S3 : cubicalHopfInterp.Wf (axEnv S3.north) := by
-    refine ⟨fun c Al h => ?_⟩
+    · cases hAl; exact w_S2_rec1
+    · exact hwf_S2_rec1.1 h⟩
+  have w_S3 : ∃ t, cubicalHopfInterp.ax ``S3 1 s2cub1 = some t ∧
+      ∃ T ∈ cubicalHopfInterp.ofType cubicalUHomSeq.nilCObj 1 S3.tp s2cub1,
+        t ≫ cubicalUHomSeq[1].tp = T :=
+    ⟨cubicalS3Code, rfl, (cubicalUHomSeq.homSucc 0 s2cub0s).wkU _,
+      cubicalHopfInterp_mem_of_eqTp cubicalHopfInterp_wf_empty S3_tp_eq_nf cubical_univ0_mem,
+      cubicalS3Code_tp⟩
+  have hwf_S3 : cubicalHopfInterp.Wf (axEnv S3.north) := ⟨fun c Al h => by
     rcases Al with ⟨⟨A, l⟩, _, _⟩
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp cubicalHopfInterp_wf_empty S3_tp_eq_nf cubical_univ0_mem
-      exact ⟨cubicalS3Code, rfl, (cubicalUHomSeq.homSucc 0 s2cub0s).wkU _, hT, cubicalS3Code_tp⟩
-    · cases h
-  have hwf_S3_merid : cubicalHopfInterp.Wf (axEnv S3.merid) := by
-    refine ⟨fun c Al h => ?_⟩
+    · cases hAl; exact w_S3
+    · cases h⟩
+  have w_S3_north : ∃ t, cubicalHopfInterp.ax ``S3.north 0 s2cub0 = some t ∧
+      ∃ T ∈ cubicalHopfInterp.ofType cubicalUHomSeq.nilCObj 0 S3.north.tp s2cub0,
+        t ≫ cubicalUHomSeq[0].tp = T :=
+    ⟨cubicalS3NorthWitness, rfl, cubicalS3Ty _,
+      cubicalHopfInterp_mem_of_eqTp_map hwf_S3 S3_north_tp_eq_nf
+        (cubicalS3Pole_mem_ofType cubicalHopfInterp rfl),
+      cubicalS3NorthWitness_tp⟩
+  have w_S3_south : ∃ t, cubicalHopfInterp.ax ``S3.south 0 s2cub0 = some t ∧
+      ∃ T ∈ cubicalHopfInterp.ofType cubicalUHomSeq.nilCObj 0 S3.south.tp s2cub0,
+        t ≫ cubicalUHomSeq[0].tp = T :=
+    ⟨cubicalS3SouthWitness, rfl, cubicalS3Ty _,
+      cubicalHopfInterp_mem_of_eqTp_map hwf_S3 S3_south_tp_eq_nf
+        (cubicalS3Pole_mem_ofType cubicalHopfInterp rfl),
+      cubicalS3SouthWitness_tp⟩
+  have hwf_S3_merid : cubicalHopfInterp.Wf (axEnv S3.merid) := ⟨fun c Al h => by
     rcases Al with ⟨⟨A, l⟩, _, _⟩
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S3 S3_south_tp_eq_nf
-        (cubicalS3Pole_mem_ofType cubicalHopfInterp rfl)
-      exact ⟨cubicalS3SouthWitness, rfl, cubicalS3Ty _, hT, cubicalS3SouthWitness_tp⟩
+    · cases hAl; exact w_S3_south
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S3 S3_north_tp_eq_nf
-        (cubicalS3Pole_mem_ofType cubicalHopfInterp rfl)
-      exact ⟨cubicalS3NorthWitness, rfl, cubicalS3Ty _, hT, cubicalS3NorthWitness_tp⟩
+    · cases hAl; exact w_S3_north
     rcases axioms_snoc_eq_some h with ⟨rfl, hAl⟩ | h
-    · cases hAl
-      have hT := cubicalHopfInterp_mem_of_eqTp cubicalHopfInterp_wf_empty S3_tp_eq_nf cubical_univ0_mem
-      exact ⟨cubicalS3Code, rfl, (cubicalUHomSeq.homSucc 0 s2cub0s).wkU _, hT, cubicalS3Code_tp⟩
-    · exact hwf_S2.1 h
+    · cases hAl; exact w_S3
+    · exact hwf_S2.1 h⟩
   refine ⟨fun c Al h => ?_⟩
   rcases Al with ⟨⟨A, l⟩, _, _⟩
   rcases hE c _ h with
@@ -623,74 +639,51 @@ private theorem cubicalHopfInterp_wf_of_mem {E : Axioms Lean.Name}
     ⟨rfl, hAl⟩ | ⟨rfl, hAl⟩ | ⟨rfl, hAl⟩ | ⟨rfl, hAl⟩ | ⟨rfl, hAl⟩ |
     ⟨rfl, hAl⟩ | ⟨rfl, hAl⟩ | ⟨rfl, hAl⟩
   · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp cubicalHopfInterp_wf_empty funext₀₀_tp_eq_nf
-      (cubicalFunextT₀_mem_ofType cubicalHopfInterp)
-    exact ⟨cubicalFunextWitness, rfl, CubicalFunextCtx.T₀, hT, cubicalFunextWitness_tp⟩
+    exact ⟨cubicalFunextWitness, rfl, CubicalFunextCtx.T₀,
+      cubicalHopfInterp_mem_of_eqTp cubicalHopfInterp_wf_empty funext₀₀_tp_eq_nf
+        (cubicalFunextT₀_mem_ofType cubicalHopfInterp),
+      cubicalFunextWitness_tp⟩
   · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp cubicalHopfInterp_wf_empty ua₀_tp_eq_nf
-      (cubicalUaT₀_mem_ofType cubicalHopfInterp)
-    exact ⟨cubicalUaWitness, rfl, CubicalUaCtx.T₀, hT, cubicalUaWitness_tp⟩
+    exact ⟨cubicalUaWitness, rfl, CubicalUaCtx.T₀,
+      cubicalHopfInterp_mem_of_eqTp cubicalHopfInterp_wf_empty ua₀_tp_eq_nf
+        (cubicalUaT₀_mem_ofType cubicalHopfInterp),
+      cubicalUaWitness_tp⟩
+  · cases hAl; exact w_S1
+  · cases hAl; exact w_S1_base
+  · cases hAl; exact w_S1_loop
+  · cases hAl; exact w_S1_ind0
   · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp cubicalHopfInterp_wf_empty S1_tp_eq_nf cubical_univ0_mem
-    exact ⟨cubicalS1Code, rfl, (cubicalUHomSeq.homSucc 0 s2cub0s).wkU _, hT, cubicalS1Code_tp⟩
+    exact ⟨CubicalS1IndCtx.ind₀BaseWitness, rfl, CubicalS1IndCtx.IndBaseT₀,
+      cubicalHopfInterp_mem_of_eqTp_map hwf_ind0_base S1_ind₀_base_tp_eq_nf
+        (cubicalS1Ind₀Base_mem_ofType cubicalHopfInterp rfl rfl rfl rfl),
+      CubicalS1IndCtx.ind₀BaseWitness_tp⟩
+  · cases hAl; exact w_S2
+  · cases hAl; exact w_S2_north
+  · cases hAl; exact w_S2_south
   · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S1 S1_base_tp_eq_nf
-      (cubicalS1Base_mem_ofType cubicalHopfInterp rfl)
-    exact ⟨cubicalS1BaseWitness, rfl, cubicalS1Ty.{4} _, hT, cubicalS1BaseWitness_tp⟩
+    exact ⟨cubicalS2MeridWitness, rfl, _,
+      cubicalHopfInterp_mem_of_eqTp_map hwf_S2_merid S2_merid_tp_eq_nf
+        (cubicalS2Merid_mem_ofType cubicalHopfInterp rfl rfl rfl rfl),
+      cubicalS2MeridWitness_tp⟩
+  · cases hAl; exact w_S2_rec1
   · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_base S1_loop_tp_eq_nf
-      (cubicalS1Loop_mem_ofType cubicalHopfInterp rfl rfl)
-    exact ⟨cubicalS1LoopWitness, rfl, _, hT, cubicalS1LoopWitness_tp⟩
+    exact ⟨CubicalS2RecCtx.rec₁NorthWitness, rfl, CubicalS2RecCtx.NorthT₀₁,
+      cubicalHopfInterp_mem_of_eqTp_map hwf_S2_rec1_north S2_rec₁_north_tp_eq_nf
+        (cubicalS2Rec₁North_mem_ofType cubicalHopfInterp rfl rfl rfl rfl),
+      CubicalS2RecCtx.rec₁NorthWitness_tp⟩
   · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_ind0 S1_ind₀_tp_eq_nf
-      (cubicalS1Ind₀_mem_ofType cubicalHopfInterp rfl rfl rfl)
-    exact ⟨CubicalS1IndCtx.ind₀Witness, rfl, CubicalS1IndCtx.IndT₀, hT, CubicalS1IndCtx.ind₀Witness_tp⟩
+    exact ⟨CubicalS2RecCtx.rec₁SouthWitness, rfl, CubicalS2RecCtx.SouthT₀₁,
+      cubicalHopfInterp_mem_of_eqTp_map hwf_S2_rec1_south S2_rec₁_south_tp_eq_nf
+        (cubicalS2Rec₁South_mem_ofType cubicalHopfInterp rfl rfl rfl rfl),
+      CubicalS2RecCtx.rec₁SouthWitness_tp⟩
+  · cases hAl; exact w_S3
+  · cases hAl; exact w_S3_north
+  · cases hAl; exact w_S3_south
   · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_ind0_base S1_ind₀_base_tp_eq_nf
-      (cubicalS1Ind₀Base_mem_ofType cubicalHopfInterp rfl rfl rfl rfl)
-    exact ⟨CubicalS1IndCtx.ind₀BaseWitness, rfl, CubicalS1IndCtx.IndBaseT₀, hT, CubicalS1IndCtx.ind₀BaseWitness_tp⟩
-  · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp cubicalHopfInterp_wf_empty S2_tp_eq_nf cubical_univ0_mem
-    exact ⟨cubicalS2Code, rfl, (cubicalUHomSeq.homSucc 0 s2cub0s).wkU _, hT, cubicalS2Code_tp⟩
-  · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S2 S2_north_tp_eq_nf
-      (cubicalS2_mem_ofType cubicalHopfInterp rfl)
-    exact ⟨cubicalS2NorthWitness, rfl, cubicalS2Ty _, hT, cubicalS2NorthWitness_tp⟩
-  · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S2 S2_south_tp_eq_nf
-      (cubicalS2_mem_ofType cubicalHopfInterp rfl)
-    exact ⟨cubicalS2SouthWitness, rfl, cubicalS2Ty _, hT, cubicalS2SouthWitness_tp⟩
-  · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S2_merid S2_merid_tp_eq_nf
-      (cubicalS2Merid_mem_ofType cubicalHopfInterp rfl rfl rfl rfl)
-    exact ⟨cubicalS2MeridWitness, rfl, _, hT, cubicalS2MeridWitness_tp⟩
-  · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S2_rec1 S2_rec₁_tp_eq_nf
-      (cubicalS2Rec₁_mem_ofType cubicalHopfInterp rfl rfl)
-    exact ⟨CubicalS2RecCtx.rec₁Witness, rfl, CubicalS2RecCtx.T₀₁, hT, CubicalS2RecCtx.rec₁Witness_tp⟩
-  · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S2_rec1_north S2_rec₁_north_tp_eq_nf
-      (cubicalS2Rec₁North_mem_ofType cubicalHopfInterp rfl rfl rfl rfl)
-    exact ⟨CubicalS2RecCtx.rec₁NorthWitness, rfl, CubicalS2RecCtx.NorthT₀₁, hT, CubicalS2RecCtx.rec₁NorthWitness_tp⟩
-  · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S2_rec1_south S2_rec₁_south_tp_eq_nf
-      (cubicalS2Rec₁South_mem_ofType cubicalHopfInterp rfl rfl rfl rfl)
-    exact ⟨CubicalS2RecCtx.rec₁SouthWitness, rfl, CubicalS2RecCtx.SouthT₀₁, hT, CubicalS2RecCtx.rec₁SouthWitness_tp⟩
-  · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp cubicalHopfInterp_wf_empty S3_tp_eq_nf cubical_univ0_mem
-    exact ⟨cubicalS3Code, rfl, (cubicalUHomSeq.homSucc 0 s2cub0s).wkU _, hT, cubicalS3Code_tp⟩
-  · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S3 S3_north_tp_eq_nf
-      (cubicalS3Pole_mem_ofType cubicalHopfInterp rfl)
-    exact ⟨cubicalS3NorthWitness, rfl, cubicalS3Ty _, hT, cubicalS3NorthWitness_tp⟩
-  · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S3 S3_south_tp_eq_nf
-      (cubicalS3Pole_mem_ofType cubicalHopfInterp rfl)
-    exact ⟨cubicalS3SouthWitness, rfl, cubicalS3Ty _, hT, cubicalS3SouthWitness_tp⟩
-  · cases hAl
-    have hT := cubicalHopfInterp_mem_of_eqTp_map hwf_S3_merid S3_merid_tp_eq_nf
-      (cubicalS3Merid_mem_ofType cubicalHopfInterp rfl rfl rfl rfl)
-    exact ⟨cubicalS3MeridWitness, rfl, _, hT, cubicalS3MeridWitness_tp⟩
+    exact ⟨cubicalS3MeridWitness, rfl, _,
+      cubicalHopfInterp_mem_of_eqTp_map hwf_S3_merid S3_merid_tp_eq_nf
+        (cubicalS3Merid_mem_ofType cubicalHopfInterp rfl rfl rfl rfl),
+      cubicalS3MeridWitness_tp⟩
 
 private lemma isHopfAx_snoc {E : Axioms Lean.Name} {l : Nat} {c₀ : Lean.Name}
     {T : Expr Lean.Name} {hl : l ≤ univMax} {hcl : T.isClosed 0 = true}
@@ -706,32 +699,12 @@ private lemma isHopfAx_empty :
     ∀ c Al, Axioms.empty Lean.Name c = some Al → isHopfAx c Al.1 :=
   fun _ _ h => by cases h
 
-/-- Full 18-axiom environment containing all axioms of `cubical_hopf`. -/
+/-- Full 18-axiom environment exercised directly by `joint_cubical_hopf`. -/
 abbrev cubicalHopfAllAxioms : Axioms Lean.Name :=
-  ((defEnv joint_cubical_hopf)
-    |>.snoc S2.rec₁_north.l S2.rec₁_north.name S2.rec₁_north.tp S2.rec₁_north.wf_tp.le_univMax S2.rec₁_north.wf_tp.isClosed)
-    |>.snoc S2.rec₁_south.l S2.rec₁_south.name S2.rec₁_south.tp S2.rec₁_south.wf_tp.le_univMax S2.rec₁_south.wf_tp.isClosed
+  defEnv joint_cubical_hopf
 
 local macro "solve_isHopfAx" : tactic =>
-  `(tactic| first
-    | exact Or.inl ⟨Eq.refl _, Eq.refl _⟩
-    | exact Or.inr (Or.inl ⟨Eq.refl _, Eq.refl _⟩)
-    | exact Or.inr (Or.inr (Or.inl ⟨Eq.refl _, Eq.refl _⟩))
-    | exact Or.inr (Or.inr (Or.inr (Or.inl ⟨Eq.refl _, Eq.refl _⟩)))
-    | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Eq.refl _, Eq.refl _⟩))))
-    | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Eq.refl _, Eq.refl _⟩)))))
-    | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Eq.refl _, Eq.refl _⟩))))))
-    | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Eq.refl _, Eq.refl _⟩)))))))
-    | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Eq.refl _, Eq.refl _⟩))))))))
-    | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Eq.refl _, Eq.refl _⟩)))))))))
-    | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Eq.refl _, Eq.refl _⟩))))))))))
-    | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Eq.refl _, Eq.refl _⟩)))))))))))
-    | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Eq.refl _, Eq.refl _⟩))))))))))))
-    | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Eq.refl _, Eq.refl _⟩)))))))))))))
-    | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Eq.refl _, Eq.refl _⟩))))))))))))))
-    | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Eq.refl _, Eq.refl _⟩)))))))))))))))
-    | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Eq.refl _, Eq.refl _⟩))))))))))))))))
-    | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨Eq.refl _, Eq.refl _⟩)))))))))))))))))
+  `(tactic| (repeat (first | exact Or.inl ⟨Eq.refl _, Eq.refl _⟩ | exact ⟨Eq.refl _, Eq.refl _⟩ | apply Or.inr)))
 
 /-- **18-Axiom Joint Soundness in `Cubical.cubicalUHomSeq`**:
     `{funext₀₀, ua₀, S1, S1.base, S1.loop, S1.ind₀, S1.ind₀_base, S2, S2.north, S2.south, S2.merid, S2.rec₁, S2.rec₁_north, S2.rec₁_south, S3, S3.north, S3.south, S3.merid}`

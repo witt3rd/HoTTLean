@@ -7,19 +7,21 @@ Constructs inside the untruncated 18-axiom cubical HoTT theory `cubical_hopf`:
 1. **H-space multiplication on $S^1$**: `rotPt`, `rotLoop`, `mulS1 : S1 → S1 → S1`,
    `mulS1_base : Identity (mulS1 S1.base) id`, and `rotEquiv_of_mul` (proving every
    rotation `m x : S1 → S1` with `m S1.base = id` is a Voevodsky equivalence via
-   `S1.ind₀` + `isEquiv_isProp`), instantiated to `rotEquiv : S1 → Equiv₀ S1 S1`.
+   `S1.ind₀` + `isEquiv_isProp`).
 2. **The Hopf Fibration**:
-   - `HopfOf u := S2.rec₁ Type S1 S1 u` and `Hopf : S2 → Type := HopfOf (fun x => ua₀ S1 S1 (rotEquiv x))`
-   - `HopfTotalOf u := (x : S2) × HopfOf u x` and `HopfTotal : Type`
+   - `HopfOf u := S2.rec₁ Type S1 S1 u` and `Hopf : S2 → Type` (glued along `ua₀ (rotEquiv_of_mul mulS1 mulS1_base x)`)
+   - `HopfTotalOf u := (x : S2) × HopfOf u x`
    - `hopfProjOf u : HopfTotalOf u → S2`
    - `hopfFiberNorthOf u : Identity Type (HopfOf u S2.north) S1`
    - `hopfFiberSouthOf u : Identity Type (HopfOf u S2.south) S1`
    - `hopfInclNorthOf u : S1 → HopfTotalOf u` (fiber inclusion $S^1 \hookrightarrow E_{\mathrm{Hopf}}$)
-   - `hopfBundle : (_ : HopfTotal) × (_ : Identity Type (Hopf S2.south) S1) × ...`
+   - `hopfBundleOf u` (total-space point, north/south fiber identifications, and projection section)
 3. **3-Sphere 3-Cell**:
    - `s3Cell2 : Identity (Identity S3 S3.north S3.south) (S3.merid S2.north) (S3.merid S2.south)`
    - `s3Cell3` — genuine 3-dimensional cell in $S^3$ built from `S1.loop`, `S2.merid`, and `S3.merid`.
-4. **Joint witness `joint_cubical_hopf`** exercising the full Hopf fibration + 3-sphere stack.
+4. **Joint witness `joint_cubical_hopf`** bundling the concrete Hopf fibration, its total-space
+   point and north/south fiber identifications, and the 3-sphere 3-cell `s3Cell3` (exercising
+   all 18 axioms of `cubical_hopf`).
 
 Compiled end-to-end into `Cubical.cubicalUHomSeq` in `HoTTLeanTest.cubical_hopf_semantics`.
 -/
@@ -129,14 +131,20 @@ cubical_hopf def s3Cell3 :
       s3Cell2 s3Cell2 :=
   ap₀ (fun x => ap₀ S3.merid (S2.merid x)) S1.loop
 
--- Joint witness bundling the concrete Hopf fibration (north/south fibers + total space point)
--- together with the 3-sphere 3-cell `s3Cell3`!
+-- Joint witness bundling the concrete Hopf fibration (total-space point + north/south fiber
+-- identifications) together with the 3-sphere 3-cell `s3Cell3`, exercising all 18 axioms!
 cubical_hopf def joint_cubical_hopf :
-    (_ : S2 → Type) ×
+    (H : S2 → Type) ×
+    (_ : (x : S2) × H x) ×
+    (_ : @Identity Type (H S2.north) S1) ×
+    (_ : @Identity Type (H S2.south) S1) ×
     @Identity
       (@Identity (@Identity S3 S3.north S3.south) (S3.merid S2.north) (S3.merid S2.south))
       s3Cell2 s3Cell2 :=
-  ⟨Hopf, s3Cell3⟩
+  (fun (u : S1 → @Identity Type S1 S1) =>
+    ⟨HopfOf u, ⟨hopfInclNorthOf u S1.base, ⟨hopfFiberNorthOf u, ⟨hopfFiberSouthOf u, s3Cell3⟩⟩⟩⟩)
+    ((fun (r : S1 → Equiv₀ S1 S1) => fun x => ua₀ S1 S1 (r x))
+      (rotEquiv_of_mul mulS1 mulS1_base))
 
 end CubicalHopf
 

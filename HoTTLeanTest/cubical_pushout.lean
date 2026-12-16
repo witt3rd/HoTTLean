@@ -128,6 +128,24 @@ theorem pushoutS2_roundtrip {J : CubeCat} (f : J ⟶ CubeCat.zero)
   ⟨suspToPushoutSusp_pushoutSuspToSusp cubicalS1.fam f x,
    pushoutSuspToSusp_suspToPushoutSusp cubicalS1.fam f y⟩
 
+/-- Strict β-rules in both directions for `pushoutSusp cubicalS1.fam ≃ cubicalS2` at any cube `J`. -/
+theorem pushoutS2_beta_both_dirs {J : CubeCat} (f : J ⟶ CubeCat.zero)
+    (a : cubicalS1.fam.fiber (CubeCat.toZero J)) (t : FreeDM J.dim) :
+    ((pushoutS2Equiv.toMap).map f (cubicalPushoutInl PUnit.unit) = cubicalS2North ∧
+     (pushoutS2Equiv.toMap).map f (cubicalPushoutInr PUnit.unit) = cubicalS2South ∧
+     (pushoutS2Equiv.toMap).map f (cubicalPushoutGlue (f := toUnitFamMap cubicalS1.fam) (g := toUnitFamMap cubicalS1.fam) a t) =
+       cubicalSuspMerid (A := cubicalS1.fam) (f := f) a t) ∧
+    ((suspToPushoutSuspFam cubicalS1.fam).map f cubicalS2North = cubicalPushoutInl PUnit.unit ∧
+     (suspToPushoutSuspFam cubicalS1.fam).map f cubicalS2South = cubicalPushoutInr PUnit.unit ∧
+     (suspToPushoutSuspFam cubicalS1.fam).map f (cubicalSuspMerid (A := cubicalS1.fam) (f := f) a t) =
+       cubicalPushoutGlue (f := toUnitFamMap cubicalS1.fam) (g := toUnitFamMap cubicalS1.fam) a t) :=
+  ⟨⟨pushoutSuspToSuspFam_inl cubicalS1.fam f,
+    pushoutSuspToSuspFam_inr cubicalS1.fam f,
+    pushoutSuspToSuspFam_glue cubicalS1.fam f a t⟩,
+   ⟨suspToPushoutSuspFam_north cubicalS1.fam f,
+    suspToPushoutSuspFam_south cubicalS1.fam f,
+    suspToPushoutSuspFam_merid cubicalS1.fam f a t⟩⟩
+
 end CubicalPushoutTest
 
 end

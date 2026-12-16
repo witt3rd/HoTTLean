@@ -633,40 +633,19 @@ theorem cubicalS2RecTerm_tp {Γ : cSet.{max (v + 1) 4}}
   apply NatTrans.ext; funext I; apply ConcreteCategory.hom_ext; intro p
   apply ULift.ext; rfl
 
-/-- **Strict `north` β-rule** for `cubicalS2RecTerm`: equals `n` on the nose! -/
-theorem cubicalS2RecTerm_north {Γ : cSet.{max (v + 1) 4}}
+private theorem cubicalS2RecTerm_pole {Γ : cSet.{max (v + 1) 4}}
     (B : Γ ⟶ fibUAt.{v, 4}.Ty)
     (n s : Γ ⟶ fibUAt.{v, 4}.Tm) (hn : n ≫ fibUAt.{v, 4}.tp = B) (hs : s ≫ fibUAt.{v, 4}.tp = B)
     (mBody : fibUAt.{0, max (v + 1) 4}.ext (cubicalS1Ty.{max (v + 1) 4} Γ) ⟶ fibUAt.{v, 4}.Tm)
     (hmBody : mBody ≫ fibUAt.{v, 4}.tp =
-      fibUAt.{0, max (v + 1) 4}.disp (cubicalS1Ty.{max (v + 1) 4} Γ) ≫ fibUAtId n s hn hs) :
-    fibUAt.{0, max (v + 1) 4}.sec (cubicalS2TyAt.{v} Γ)
-        (cubicalS2NorthTmAt.{v} Γ) (cubicalS2NorthTmAt_tp.{v} Γ) ≫
-        cubicalS2RecTerm B n s hn hs mBody hmBody = n := by
-  let secN := fibUAt.{0, max (v + 1) 4}.sec (cubicalS2TyAt.{v} Γ)
-    (cubicalS2NorthTmAt.{v} Γ) (cubicalS2NorthTmAt_tp.{v} Γ)
-  apply NatTrans.ext; funext I; apply ConcreteCategory.hom_ext; intro γ
-  apply congrArg ULift.up
-  have hfst : (secN.app I γ).1 = γ :=
-    show ((secN ≫ fibUAt.{0, max (v + 1) 4}.disp _).app I γ) = (NatTrans.app (𝟙 Γ) I γ) from
-      ConcreteCategory.congr_hom (NatTrans.congr_app (fibUAt.{0, max (v + 1) 4}.sec_disp ..) I) γ
-  have hsnd : HEq (secN.app I γ).2 (cubicalS2North (f := 𝟙 I.unop ≫ CubeCat.toZero I.unop)) := by
-    have hvar := congrArg ULift.down
-      (ConcreteCategory.congr_hom (NatTrans.congr_app
-        (fibUAt.{0, max (v + 1) 4}.sec_var (cubicalS2TyAt.{v} Γ) (cubicalS2NorthTmAt.{v} Γ) (cubicalS2NorthTmAt_tp.{v} Γ)) I) γ)
-    exact (Sigma.ext_iff.mp hvar).2
-  have hty : (B.app I (secN.app I γ).1).down = (n.app I γ).down.1 :=
-    (congrArg (fun x => (B.app I x).down) hfst).trans
-      (congrArg ULift.down (ConcreteCategory.congr_hom (NatTrans.congr_app hn I) γ)).symm
-  refine Sigma.ext hty ?_
-  have hpt : secN.app I γ = ⟨γ, cubicalS2North⟩ := Sigma.ext hfst hsnd
-  have hcongr : ∀ (p₁ p₂ : (fibUAt.{0, max (v + 1) 4}.ext (cubicalS2TyAt.{v} Γ)).obj I)
-      (_ : p₁ = p₂),
-      HEq ((cubicalS2RecTerm B n s hn hs mBody hmBody).app I p₁).down.2
-          ((cubicalS2RecTerm B n s hn hs mBody hmBody).app I p₂).down.2 := by
-    rintro _ _ rfl; rfl
-  refine (hcongr _ _ hpt).trans ?_
-  have heval : ((cubicalS2RecTerm B n s hn hs mBody hmBody).app I ⟨γ, cubicalS2North⟩).down.2 =
+      fibUAt.{0, max (v + 1) 4}.disp (cubicalS1Ty.{max (v + 1) 4} Γ) ≫ fibUAtId n s hn hs)
+    (poleTm : Γ ⟶ fibUAt.{0, max (v + 1) 4}.Tm)
+    (hpoleTp : poleTm ≫ fibUAt.{0, max (v + 1) 4}.tp = cubicalS2TyAt.{v} Γ)
+    (poleVal : ∀ {I : CubeCat}, cubicalS2.fam.fiber (𝟙 I ≫ CubeCat.toZero I))
+    (hpoleVal : ∀ (I : CubeCatᵒᵖ) (γ : Γ.obj I),
+      HEq (poleTm.app I γ).down.2 (poleVal (I := I.unop)))
+    (target : Γ ⟶ fibUAt.{v, 4}.Tm) (htarget : target ≫ fibUAt.{v, 4}.tp = B)
+    (hbeta : ∀ (I : CubeCatᵒᵖ) (γ : Γ.obj I),
       cubicalSuspRec (A := cubicalS1.fam) (B.app I γ).down
         (cast (congrArg (fun Y : FibFam.{v} I.unop => Y.fam.fiber (𝟙 I.unop))
           (congrArg ULift.down (ConcreteCategory.congr_hom (NatTrans.congr_app hn I) γ)))
@@ -676,8 +655,50 @@ theorem cubicalS2RecTerm_north {Γ : cSet.{max (v + 1) 4}}
           (s.app I γ).down.2)
         (fun g a => s2RecMeridPath B n s hn hs mBody hmBody γ g a)
         (fun σ g a => s2RecMeridPath_nat B n s hn hs mBody hmBody γ σ g a)
-        (𝟙 I.unop) cubicalS2North := rfl
-  exact (heq_of_eq (heval.trans (cubicalSuspRec_north (A := cubicalS1.fam) _ _ _ _ _))).trans (cast_heq _ _)
+        (𝟙 I.unop) (poleVal (I := I.unop)) =
+      cast (congrArg (fun Y : FibFam.{v} I.unop => Y.fam.fiber (𝟙 I.unop))
+        (congrArg ULift.down (ConcreteCategory.congr_hom (NatTrans.congr_app htarget I) γ)))
+        (target.app I γ).down.2) :
+    fibUAt.{0, max (v + 1) 4}.sec (cubicalS2TyAt.{v} Γ) poleTm hpoleTp ≫
+        cubicalS2RecTerm B n s hn hs mBody hmBody = target := by
+  let secP := fibUAt.{0, max (v + 1) 4}.sec (cubicalS2TyAt.{v} Γ) poleTm hpoleTp
+  apply NatTrans.ext; funext I; apply ConcreteCategory.hom_ext; intro γ
+  apply congrArg ULift.up
+  have hfst : (secP.app I γ).1 = γ :=
+    show ((secP ≫ fibUAt.{0, max (v + 1) 4}.disp _).app I γ) = (NatTrans.app (𝟙 Γ) I γ) from
+      ConcreteCategory.congr_hom (NatTrans.congr_app (fibUAt.{0, max (v + 1) 4}.sec_disp ..) I) γ
+  have hsnd : HEq (secP.app I γ).2 (poleVal (I := I.unop)) := by
+    have hvar := congrArg ULift.down
+      (ConcreteCategory.congr_hom (NatTrans.congr_app
+        (fibUAt.{0, max (v + 1) 4}.sec_var (cubicalS2TyAt.{v} Γ) poleTm hpoleTp) I) γ)
+    exact (Sigma.ext_iff.mp hvar).2.trans (hpoleVal I γ)
+  have hty : (B.app I (secP.app I γ).1).down = (target.app I γ).down.1 :=
+    (congrArg (fun x => (B.app I x).down) hfst).trans
+      (congrArg ULift.down (ConcreteCategory.congr_hom (NatTrans.congr_app htarget I) γ)).symm
+  refine Sigma.ext hty ?_
+  have hpt : secP.app I γ = ⟨γ, poleVal (I := I.unop)⟩ := Sigma.ext hfst hsnd
+  have hcongr : ∀ (p₁ p₂ : (fibUAt.{0, max (v + 1) 4}.ext (cubicalS2TyAt.{v} Γ)).obj I)
+      (_ : p₁ = p₂),
+      HEq ((cubicalS2RecTerm B n s hn hs mBody hmBody).app I p₁).down.2
+          ((cubicalS2RecTerm B n s hn hs mBody hmBody).app I p₂).down.2 := by
+    rintro _ _ rfl; rfl
+  refine (hcongr _ _ hpt).trans ?_
+  exact (heq_of_eq (hbeta I γ)).trans (cast_heq _ _)
+
+/-- **Strict `north` β-rule** for `cubicalS2RecTerm`: equals `n` on the nose! -/
+theorem cubicalS2RecTerm_north {Γ : cSet.{max (v + 1) 4}}
+    (B : Γ ⟶ fibUAt.{v, 4}.Ty)
+    (n s : Γ ⟶ fibUAt.{v, 4}.Tm) (hn : n ≫ fibUAt.{v, 4}.tp = B) (hs : s ≫ fibUAt.{v, 4}.tp = B)
+    (mBody : fibUAt.{0, max (v + 1) 4}.ext (cubicalS1Ty.{max (v + 1) 4} Γ) ⟶ fibUAt.{v, 4}.Tm)
+    (hmBody : mBody ≫ fibUAt.{v, 4}.tp =
+      fibUAt.{0, max (v + 1) 4}.disp (cubicalS1Ty.{max (v + 1) 4} Γ) ≫ fibUAtId n s hn hs) :
+    fibUAt.{0, max (v + 1) 4}.sec (cubicalS2TyAt.{v} Γ)
+        (cubicalS2NorthTmAt.{v} Γ) (cubicalS2NorthTmAt_tp.{v} Γ) ≫
+        cubicalS2RecTerm B n s hn hs mBody hmBody = n :=
+  cubicalS2RecTerm_pole B n s hn hs mBody hmBody
+    (cubicalS2NorthTmAt.{v} Γ) (cubicalS2NorthTmAt_tp.{v} Γ)
+    (fun {_} => cubicalS2North) (fun _ _ => HEq.rfl) n hn
+    (fun _ _ => cubicalSuspRec_north (A := cubicalS1.fam) _ _ _ _ _)
 
 /-- **Strict `south` β-rule** for `cubicalS2RecTerm`: equals `s` on the nose! -/
 theorem cubicalS2RecTerm_south {Γ : cSet.{max (v + 1) 4}}
@@ -688,46 +709,23 @@ theorem cubicalS2RecTerm_south {Γ : cSet.{max (v + 1) 4}}
       fibUAt.{0, max (v + 1) 4}.disp (cubicalS1Ty.{max (v + 1) 4} Γ) ≫ fibUAtId n s hn hs) :
     fibUAt.{0, max (v + 1) 4}.sec (cubicalS2TyAt.{v} Γ)
         (cubicalS2SouthTmAt.{v} Γ) (cubicalS2SouthTmAt_tp.{v} Γ) ≫
-        cubicalS2RecTerm B n s hn hs mBody hmBody = s := by
-  let secS := fibUAt.{0, max (v + 1) 4}.sec (cubicalS2TyAt.{v} Γ)
+        cubicalS2RecTerm B n s hn hs mBody hmBody = s :=
+  cubicalS2RecTerm_pole B n s hn hs mBody hmBody
     (cubicalS2SouthTmAt.{v} Γ) (cubicalS2SouthTmAt_tp.{v} Γ)
-  apply NatTrans.ext; funext I; apply ConcreteCategory.hom_ext; intro γ
-  apply congrArg ULift.up
-  have hfst : (secS.app I γ).1 = γ :=
-    show ((secS ≫ fibUAt.{0, max (v + 1) 4}.disp _).app I γ) = (NatTrans.app (𝟙 Γ) I γ) from
-      ConcreteCategory.congr_hom (NatTrans.congr_app (fibUAt.{0, max (v + 1) 4}.sec_disp ..) I) γ
-  have hsnd : HEq (secS.app I γ).2 (cubicalS2South (f := 𝟙 I.unop ≫ CubeCat.toZero I.unop)) := by
-    have hvar := congrArg ULift.down
-      (ConcreteCategory.congr_hom (NatTrans.congr_app
-        (fibUAt.{0, max (v + 1) 4}.sec_var (cubicalS2TyAt.{v} Γ) (cubicalS2SouthTmAt.{v} Γ) (cubicalS2SouthTmAt_tp.{v} Γ)) I) γ)
-    exact (Sigma.ext_iff.mp hvar).2
-  have hty : (B.app I (secS.app I γ).1).down = (s.app I γ).down.1 :=
-    (congrArg (fun x => (B.app I x).down) hfst).trans
-      (congrArg ULift.down (ConcreteCategory.congr_hom (NatTrans.congr_app hs I) γ)).symm
-  refine Sigma.ext hty ?_
-  have hpt : secS.app I γ = ⟨γ, cubicalS2South⟩ := Sigma.ext hfst hsnd
-  have hcongr : ∀ (p₁ p₂ : (fibUAt.{0, max (v + 1) 4}.ext (cubicalS2TyAt.{v} Γ)).obj I)
-      (_ : p₁ = p₂),
-      HEq ((cubicalS2RecTerm B n s hn hs mBody hmBody).app I p₁).down.2
-          ((cubicalS2RecTerm B n s hn hs mBody hmBody).app I p₂).down.2 := by
-    rintro _ _ rfl; rfl
-  refine (hcongr _ _ hpt).trans ?_
-  have heval : ((cubicalS2RecTerm B n s hn hs mBody hmBody).app I ⟨γ, cubicalS2South⟩).down.2 =
-      cubicalSuspRec (A := cubicalS1.fam) (B.app I γ).down
-        (cast (congrArg (fun Y : FibFam.{v} I.unop => Y.fam.fiber (𝟙 I.unop))
-          (congrArg ULift.down (ConcreteCategory.congr_hom (NatTrans.congr_app hn I) γ)))
-          (n.app I γ).down.2)
-        (cast (congrArg (fun Y : FibFam.{v} I.unop => Y.fam.fiber (𝟙 I.unop))
-          (congrArg ULift.down (ConcreteCategory.congr_hom (NatTrans.congr_app hs I) γ)))
-          (s.app I γ).down.2)
-        (fun g a => s2RecMeridPath B n s hn hs mBody hmBody γ g a)
-        (fun σ g a => s2RecMeridPath_nat B n s hn hs mBody hmBody γ σ g a)
-        (𝟙 I.unop) cubicalS2South := rfl
-  exact (heq_of_eq (heval.trans (cubicalSuspRec_south (A := cubicalS1.fam) _ _ _ _ _))).trans (cast_heq _ _)
+    (fun {_} => cubicalS2South) (fun _ _ => HEq.rfl) s hs
+    (fun _ _ => cubicalSuspRec_south (A := cubicalS1.fam) _ _ _ _ _)
 
 /-! ## 3. Closed Semantic Witnesses for `S².rec₀` & `S².rec₁` (with `north`/`south` β-Rules) -/
 
 namespace CubicalS2RecCtx
+
+theorem id_refl_eq_left {l : Nat} (hl : l < cubicalUHomSeq.length + 1)
+    {Γ : cSet.{4}} {B : Γ ⟶ cubicalUHomSeq[l].Ty}
+    {u v : Γ ⟶ cubicalUHomSeq[l].Tm} (heq : u = v)
+    (hu : u ≫ cubicalUHomSeq[l].tp = B) (hv : v ≫ cubicalUHomSeq[l].tp = B) :
+    (cubicalUHomSeq.idIntro l hl).refl v hv ≫ cubicalUHomSeq[l].tp =
+      (cubicalUHomSeq.idIntro l hl).Id u v hu hv := by
+  subst heq; exact (cubicalUHomSeq.idIntro l hl).refl_tp u hu
 
 abbrev Γ₀ : cubicalUHomSeq.CObj := cubicalUHomSeq.nilCObj
 
@@ -855,14 +853,9 @@ abbrev NorthT₁₀ : Γ₁₀.1 ⟶ cubicalUHomSeq[0].Ty := (cubicalUHomSeq.pol
 abbrev NorthT₀₀ : Γ₀.1 ⟶ cubicalUHomSeq[1].Ty := (cubicalUHomSeq.polyPi 1 0 s2cub1 s2cub0).Pi NorthT₁₀
 
 def rec₀NorthWitness : Γ₀.1 ⟶ cubicalUHomSeq[1].Tm :=
-  let r₄ : Γ₄₀.1 ⟶ cubicalUHomSeq[0].Tm := (cubicalUHomSeq.idIntro 0 s2cub0).refl n₄₀ n₄₀_tp
-  have hr₄ : r₄ ≫ cubicalUHomSeq[0].tp = NorthId₄₀ := by
-    refine ((cubicalUHomSeq.idIntro 0 s2cub0).refl_tp n₄₀ n₄₀_tp).trans ?_
-    have hc : ∀ (u₁ u₂ : Γ₄₀.1 ⟶ cubicalUHomSeq[0].Tm) (_ : u₁ = u₂)
-        (hu₁ : u₁ ≫ cubicalUHomSeq[0].tp = B₄₀) (hu₂ : u₂ ≫ cubicalUHomSeq[0].tp = B₄₀),
-        (cubicalUHomSeq.idIntro 0 s2cub0).Id u₁ n₄₀ hu₁ n₄₀_tp =
-        (cubicalUHomSeq.idIntro 0 s2cub0).Id u₂ n₄₀ hu₂ n₄₀_tp := by rintro _ _ rfl _ _; rfl
-    exact hc n₄₀ rec₀AtNorth rec₀AtNorth_eq.symm n₄₀_tp rec₀AtNorth_tp
+  let r₄ := (cubicalUHomSeq.idIntro 0 s2cub0).refl n₄₀ n₄₀_tp
+  have hr₄ : r₄ ≫ cubicalUHomSeq[0].tp = NorthId₄₀ :=
+    id_refl_eq_left s2cub0 rec₀AtNorth_eq rec₀AtNorth_tp n₄₀_tp
   let r₃ := (cubicalUHomSeq.polyPi 0 0 s2cub0 s2cub0).lam NorthId₄₀ r₄ hr₄
   let r₂ := (cubicalUHomSeq.polyPi 0 0 s2cub0 s2cub0).lam NorthT₃₀ r₃ ((cubicalUHomSeq.polyPi 0 0 s2cub0 s2cub0).lam_tp _ _ _)
   let r₁ := (cubicalUHomSeq.polyPi 0 0 s2cub0 s2cub0).lam NorthT₂₀ r₂ ((cubicalUHomSeq.polyPi 0 0 s2cub0 s2cub0).lam_tp _ _ _)
@@ -879,14 +872,9 @@ abbrev SouthT₁₀ : Γ₁₀.1 ⟶ cubicalUHomSeq[0].Ty := (cubicalUHomSeq.pol
 abbrev SouthT₀₀ : Γ₀.1 ⟶ cubicalUHomSeq[1].Ty := (cubicalUHomSeq.polyPi 1 0 s2cub1 s2cub0).Pi SouthT₁₀
 
 def rec₀SouthWitness : Γ₀.1 ⟶ cubicalUHomSeq[1].Tm :=
-  let r₄ : Γ₄₀.1 ⟶ cubicalUHomSeq[0].Tm := (cubicalUHomSeq.idIntro 0 s2cub0).refl s₄₀ s₄₀_tp
-  have hr₄ : r₄ ≫ cubicalUHomSeq[0].tp = SouthId₄₀ := by
-    refine ((cubicalUHomSeq.idIntro 0 s2cub0).refl_tp s₄₀ s₄₀_tp).trans ?_
-    have hc : ∀ (u₁ u₂ : Γ₄₀.1 ⟶ cubicalUHomSeq[0].Tm) (_ : u₁ = u₂)
-        (hu₁ : u₁ ≫ cubicalUHomSeq[0].tp = B₄₀) (hu₂ : u₂ ≫ cubicalUHomSeq[0].tp = B₄₀),
-        (cubicalUHomSeq.idIntro 0 s2cub0).Id u₁ s₄₀ hu₁ s₄₀_tp =
-        (cubicalUHomSeq.idIntro 0 s2cub0).Id u₂ s₄₀ hu₂ s₄₀_tp := by rintro _ _ rfl _ _; rfl
-    exact hc s₄₀ rec₀AtSouth rec₀AtSouth_eq.symm s₄₀_tp rec₀AtSouth_tp
+  let r₄ := (cubicalUHomSeq.idIntro 0 s2cub0).refl s₄₀ s₄₀_tp
+  have hr₄ : r₄ ≫ cubicalUHomSeq[0].tp = SouthId₄₀ :=
+    id_refl_eq_left s2cub0 rec₀AtSouth_eq rec₀AtSouth_tp s₄₀_tp
   let r₃ := (cubicalUHomSeq.polyPi 0 0 s2cub0 s2cub0).lam SouthId₄₀ r₄ hr₄
   let r₂ := (cubicalUHomSeq.polyPi 0 0 s2cub0 s2cub0).lam SouthT₃₀ r₃ ((cubicalUHomSeq.polyPi 0 0 s2cub0 s2cub0).lam_tp _ _ _)
   let r₁ := (cubicalUHomSeq.polyPi 0 0 s2cub0 s2cub0).lam SouthT₂₀ r₂ ((cubicalUHomSeq.polyPi 0 0 s2cub0 s2cub0).lam_tp _ _ _)
@@ -1019,14 +1007,9 @@ abbrev NorthT₁₁ : Γ₁₁.1 ⟶ cubicalUHomSeq[1].Ty := (cubicalUHomSeq.pol
 abbrev NorthT₀₁ : Γ₀.1 ⟶ cubicalUHomSeq[2].Ty := (cubicalUHomSeq.polyPi 2 1 s2cub2 s2cub1).Pi NorthT₁₁
 
 def rec₁NorthWitness : Γ₀.1 ⟶ cubicalUHomSeq[2].Tm :=
-  let r₄ : Γ₄₁.1 ⟶ cubicalUHomSeq[1].Tm := (cubicalUHomSeq.idIntro 1 s2cub1).refl n₄₁ n₄₁_tp
-  have hr₄ : r₄ ≫ cubicalUHomSeq[1].tp = NorthId₄₁ := by
-    refine ((cubicalUHomSeq.idIntro 1 s2cub1).refl_tp n₄₁ n₄₁_tp).trans ?_
-    have hc : ∀ (u₁ u₂ : Γ₄₁.1 ⟶ cubicalUHomSeq[1].Tm) (_ : u₁ = u₂)
-        (hu₁ : u₁ ≫ cubicalUHomSeq[1].tp = B₄₁) (hu₂ : u₂ ≫ cubicalUHomSeq[1].tp = B₄₁),
-        (cubicalUHomSeq.idIntro 1 s2cub1).Id u₁ n₄₁ hu₁ n₄₁_tp =
-        (cubicalUHomSeq.idIntro 1 s2cub1).Id u₂ n₄₁ hu₂ n₄₁_tp := by rintro _ _ rfl _ _; rfl
-    exact hc n₄₁ rec₁AtNorth rec₁AtNorth_eq.symm n₄₁_tp rec₁AtNorth_tp
+  let r₄ := (cubicalUHomSeq.idIntro 1 s2cub1).refl n₄₁ n₄₁_tp
+  have hr₄ : r₄ ≫ cubicalUHomSeq[1].tp = NorthId₄₁ :=
+    id_refl_eq_left s2cub1 rec₁AtNorth_eq rec₁AtNorth_tp n₄₁_tp
   let r₃ := (cubicalUHomSeq.polyPi 1 1 s2cub1 s2cub1).lam NorthId₄₁ r₄ hr₄
   let r₂ := (cubicalUHomSeq.polyPi 1 1 s2cub1 s2cub1).lam NorthT₃₁ r₃ ((cubicalUHomSeq.polyPi 1 1 s2cub1 s2cub1).lam_tp _ _ _)
   let r₁ := (cubicalUHomSeq.polyPi 1 1 s2cub1 s2cub1).lam NorthT₂₁ r₂ ((cubicalUHomSeq.polyPi 1 1 s2cub1 s2cub1).lam_tp _ _ _)
@@ -1043,14 +1026,9 @@ abbrev SouthT₁₁ : Γ₁₁.1 ⟶ cubicalUHomSeq[1].Ty := (cubicalUHomSeq.pol
 abbrev SouthT₀₁ : Γ₀.1 ⟶ cubicalUHomSeq[2].Ty := (cubicalUHomSeq.polyPi 2 1 s2cub2 s2cub1).Pi SouthT₁₁
 
 def rec₁SouthWitness : Γ₀.1 ⟶ cubicalUHomSeq[2].Tm :=
-  let r₄ : Γ₄₁.1 ⟶ cubicalUHomSeq[1].Tm := (cubicalUHomSeq.idIntro 1 s2cub1).refl s₄₁ s₄₁_tp
-  have hr₄ : r₄ ≫ cubicalUHomSeq[1].tp = SouthId₄₁ := by
-    refine ((cubicalUHomSeq.idIntro 1 s2cub1).refl_tp s₄₁ s₄₁_tp).trans ?_
-    have hc : ∀ (u₁ u₂ : Γ₄₁.1 ⟶ cubicalUHomSeq[1].Tm) (_ : u₁ = u₂)
-        (hu₁ : u₁ ≫ cubicalUHomSeq[1].tp = B₄₁) (hu₂ : u₂ ≫ cubicalUHomSeq[1].tp = B₄₁),
-        (cubicalUHomSeq.idIntro 1 s2cub1).Id u₁ s₄₁ hu₁ s₄₁_tp =
-        (cubicalUHomSeq.idIntro 1 s2cub1).Id u₂ s₄₁ hu₂ s₄₁_tp := by rintro _ _ rfl _ _; rfl
-    exact hc s₄₁ rec₁AtSouth rec₁AtSouth_eq.symm s₄₁_tp rec₁AtSouth_tp
+  let r₄ := (cubicalUHomSeq.idIntro 1 s2cub1).refl s₄₁ s₄₁_tp
+  have hr₄ : r₄ ≫ cubicalUHomSeq[1].tp = SouthId₄₁ :=
+    id_refl_eq_left s2cub1 rec₁AtSouth_eq rec₁AtSouth_tp s₄₁_tp
   let r₃ := (cubicalUHomSeq.polyPi 1 1 s2cub1 s2cub1).lam SouthId₄₁ r₄ hr₄
   let r₂ := (cubicalUHomSeq.polyPi 1 1 s2cub1 s2cub1).lam SouthT₃₁ r₃ ((cubicalUHomSeq.polyPi 1 1 s2cub1 s2cub1).lam_tp _ _ _)
   let r₁ := (cubicalUHomSeq.polyPi 1 1 s2cub1 s2cub1).lam SouthT₂₁ r₂ ((cubicalUHomSeq.polyPi 1 1 s2cub1 s2cub1).lam_tp _ _ _)

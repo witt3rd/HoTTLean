@@ -25,8 +25,6 @@ specialized to `pushoutS2EquivS2 : CubicalEquiv (pushoutSusp cubicalS1.fam) cubi
 Zero `sorry`, zero custom axioms.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-
 noncomputable section
 
 open CategoryTheory
@@ -123,7 +121,7 @@ theorem fibReplMap_comp_hcomp {I : CubeCat} {X Y : HSFam.{0} I} (m : FamMap X Y)
     (fun σ g x => by rw [fibReplEta_restr, m.map_restr]) N
   have heq : (fibReplMap m).map (CubeCat.face1 J ≫ g) ((fibReplFam X).comp.comp g φ u₁ b₁ h₁) =
       (fibReplFam Y).comp.comp g φ (mapTube R.fn R.nat uN) (R.fn (CubeCat.face0 J ≫ g) aN)
-        (fun {K} σ hσ => by rw [R.nat]; erw [h.choose_spec.choose_spec.choose_spec.2.2 σ hσ]; rfl) := rfl
+        (fun {K} σ hσ => by rw [R.nat]; exact congrArg (R.fn _) (h.choose_spec.choose_spec.choose_spec.2.2 σ hσ)) := rfl
   rw [heq]
   have hcomp_cong : ∀ (t₁ t₂ : Tube (fibReplFam Y).fam g φ) (_ : t₁ = t₂)
       (c₁ c₂ : (fibReplFam Y).fam.fiber (CubeCat.face0 J ≫ g)) (_ : c₁ = c₂) ha₁ ha₂,
@@ -216,35 +214,27 @@ theorem suspToPushoutSuspFam_merid (A : HSFam.{0} CubeCat.zero) {J : CubeCat} (f
       cubicalPushoutGlue (f := toUnitFamMap A) (g := toUnitFamMap A) a t :=
   fibReplMap_eta (suspPreToPushoutPre A) f _
 
+private theorem famMap_ext {I : CubeCat} {X Y : HSFam.{0} I} {m₁ m₂ : FamMap X Y}
+    (h : ∀ {J : CubeCat} (f : J ⟶ I) (x : X.fiber f), m₁.map f x = m₂.map f x) : m₁ = m₂ := by
+  cases m₁; cases m₂; congr 1; funext J f x; exact h f x
+
 /-- Strict left-inverse identity: `suspToPushoutSusp (pushoutSuspToSusp x) = x`. -/
 theorem suspToPushoutSusp_pushoutSuspToSusp (A : HSFam.{0} CubeCat.zero)
     {J : CubeCat} (f : J ⟶ CubeCat.zero) (x : (pushoutSusp A).fam.fiber f) :
-    (suspToPushoutSuspFam A).map f ((pushoutSuspToSuspFam A).map f x) = x := by
-  rw [pushoutSuspToSuspFam, suspToPushoutSuspFam, fibReplMap_comp]
-  have hid : FamMap.comp (pushoutPreToSuspPre A) (suspPreToPushoutPre A) =
-      FamMap.id (PushoutPre (toUnitFamMap A) (toUnitFamMap A)) := by
-    cases h : FamMap.comp (pushoutPreToSuspPre A) (suspPreToPushoutPre A)
-    have hmap : ∀ {K : CubeCat} (g : K ⟶ CubeCat.zero) (z : (PushoutPre (toUnitFamMap A) (toUnitFamMap A)).fiber g),
-        (FamMap.comp (pushoutPreToSuspPre A) (suspPreToPushoutPre A)).map g z = z :=
-      fun g z => suspPreToPushoutPre_comp A g z
-    rw [h] at hmap
-    congr 1; funext K g z; exact hmap g z
-  rw [hid, fibReplMap_id]
+    (suspToPushoutSuspFam A).map f ((pushoutSuspToSuspFam A).map f x) = x :=
+  (fibReplMap_comp (pushoutPreToSuspPre A) (suspPreToPushoutPre A) f x).trans
+    ((congrArg (fun m => (fibReplMap m).map f x)
+        (famMap_ext (fun g z => suspPreToPushoutPre_comp A g z))).trans
+      (fibReplMap_id (PushoutPre (toUnitFamMap A) (toUnitFamMap A)) f x))
 
 /-- Strict right-inverse identity: `pushoutSuspToSusp (suspToPushoutSusp y) = y`. -/
 theorem pushoutSuspToSusp_suspToPushoutSusp (A : HSFam.{0} CubeCat.zero)
     {J : CubeCat} (f : J ⟶ CubeCat.zero) (y : (cubicalSusp A).fam.fiber f) :
-    (pushoutSuspToSuspFam A).map f ((suspToPushoutSuspFam A).map f y) = y := by
-  rw [pushoutSuspToSuspFam, suspToPushoutSuspFam, fibReplMap_comp]
-  have hid : FamMap.comp (suspPreToPushoutPre A) (pushoutPreToSuspPre A) =
-      FamMap.id (SuspPre A) := by
-    cases h : FamMap.comp (suspPreToPushoutPre A) (pushoutPreToSuspPre A)
-    have hmap : ∀ {K : CubeCat} (g : K ⟶ CubeCat.zero) (z : (SuspPre A).fiber g),
-        (FamMap.comp (suspPreToPushoutPre A) (pushoutPreToSuspPre A)).map g z = z :=
-      fun g z => pushoutPreToSuspPre_comp A g z
-    rw [h] at hmap
-    congr 1; funext K g z; exact hmap g z
-  rw [hid, fibReplMap_id]
+    (pushoutSuspToSuspFam A).map f ((suspToPushoutSuspFam A).map f y) = y :=
+  (fibReplMap_comp (suspPreToPushoutPre A) (pushoutPreToSuspPre A) f y).trans
+    ((congrArg (fun m => (fibReplMap m).map f y)
+        (famMap_ext (fun g z => pushoutPreToSuspPre_comp A g z))).trans
+      (fibReplMap_id (SuspPre A) f y))
 
 /-! ## 3. Lifting Any Strict Isomorphism of `FibFam`s to a CCHM `CubicalEquiv` -/
 
@@ -336,8 +326,8 @@ def cubicalEquivOfStrictIso {I : CubeCat} (A B : FibFam.{u} I)
           exact (cast_heq _ _).trans (hc _ _ (Category.assoc σ h g).symm _ _ (cast_heq _ _).symm)
         · rfl
       rw [hp1, hp2] at h1; exact h1
-    have hnat := (CubicalEquiv.id B).extend_natural h g b φ (liftPartialFiberToId A B toMap g b φ u)
-    rw [hpull] at hnat
+    have hnat := ((CubicalEquiv.id B).extend_natural h g b φ (liftPartialFiberToId A B toMap g b φ u)).trans
+      (congrArg ((CubicalEquiv.id B).extend (h ≫ g) (B.fam.restr h g b) (Face.subst h φ)) hpull)
     apply FiberElem.ext
     · dsimp only [FiberElem.restr]
       rw [invMap.map_restr]
